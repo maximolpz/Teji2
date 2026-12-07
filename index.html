@@ -644,7 +644,10 @@
 
       const columns = Array.from({ length: FABRIC_COLS }, () => []);
       fabricBlocks.forEach((color, idx) => {
-        columns[idx % FABRIC_COLS].push(color);
+        columns[idx % FABRIC_COLS].push({
+          color,
+          hasKeyForChainId: null
+        });
       });
 
       // Mezclar bobinas para la cuadrícula inferior
@@ -680,19 +683,18 @@
 
       // Obstáculos avanzados a partir del Nivel 2
       if (levelNum >= 2 && cols >= 3) {
-        // 1. Cadena con candado y llave en una fila intermedia
+        // 1. Cadena con candado en una fila intermedia (>= 1)
         const chainRow = Math.min(rows - 1, 1);
         const lockCol = Math.floor(cols / 2);
         const chainColor = chosenColors[0];
         const chainId = 'chain_' + levelNum + '_' + chainRow;
 
-        // Colocar una llave visible en la fila siguiente o en otra celda libre
-        const keyRow = Math.min(rows - 1, chainRow + 1);
-        const keyCol = (lockCol + 1) % cols;
-        if (grid[keyRow] && grid[keyRow][keyCol]) {
-          grid[keyRow][keyCol].hidden = false;
-          grid[keyRow][keyCol].revealAnim = 1;
-          grid[keyRow][keyCol].hasKeyForChainId = chainId;
+        // 2. La llave va incrustada en un bloque del tejido superior (por encima de la fila expuesta)
+        const keyFabricCol = Math.floor(Math.random() * FABRIC_COLS);
+        const targetColArr = columns[keyFabricCol];
+        const keyBlockIdx = Math.min(targetColArr.length - 1, Math.max(1, Math.min(3, Math.floor(targetColArr.length / 2))));
+        if (targetColArr[keyBlockIdx]) {
+          targetColArr[keyBlockIdx].hasKeyForChainId = chainId;
         }
 
         for (let c = 0; c < cols; c++) {
@@ -714,11 +716,11 @@
         });
       }
 
-      // 2. Bloques de hielo a partir del Nivel 3
+      // 2. Bloques de hielo a partir del Nivel 3 (nunca sobre la celda de la llave ni bloqueando la fila 0 completa)
       if (levelNum >= 3) {
         const iceCount = Math.min(4, 1 + Math.floor(levelNum / 2));
         let placedIce = 0;
-        for (let r = rows - 1; r >= 0 && placedIce < iceCount; r--) {
+        for (let r = rows - 1; r >= 1 && placedIce < iceCount; r--) {
           for (let c = 0; c < cols && placedIce < iceCount; c++) {
             const cell = grid[r][c];
             if (cell && !cell.lockedByChainId && !cell.hasKeyForChainId) {
@@ -949,11 +951,6 @@
       const endX = slotPositions[targetSlot].x;
       const endY = slotY;
 
-      // Si la bobina portaba llave, desbloquea la cadena correspondiente
-      if (cell.hasKeyForChainId) {
-        unlockChainById(cell.hasKeyForChainId);
-      }
-
       // Rompe enlaces asociados si se retira la bobina
       if (cell.linkId) {
         const lid = cell.linkId;
@@ -1063,7 +1060,7 @@
       const exposedColors = [];
       for (let c = 0; c < FABRIC_COLS; c++) {
         if (state.columns[c].length > 0) {
-          exposedColors.push(state.columns[c][0]);
+          exposedColors.push(state.columns[c][0].color);
         }
       }
       const chosenColor = exposedColors.length > 0
@@ -1267,7 +1264,7 @@
             );
             if (alreadyTargeted) continue;
 
-            if (colStack[0] === slot.color) {
+            if (colStack[0].color === slot.color) {
               slot.activeThreads.push({
                 colIdx,
                 progress: 0
@@ -1282,20 +1279,27 @@
           thread.progress += dt * 2.15;
 
           if (thread.progress >= 1) {
-            state.columns[thread.colIdx].shift();
+            const poppedBlock = state.columns[thread.colIdx].shift();
             slot.count += 1;
             slot.activeThreads.splice(tIdx, 1);
             sound.playUnravel(slot.count);
 
-            const { slotPositions, slotY } = state.layout;
+            const { slotPositions, slotY, machineX, machineH, colW } = state.layout;
             const sx = slotPositions[sIdx].x;
             spawnParticles(sx, slotY, PALETTE[slot.color].light, 8);
 
+            // Si el bloque desenredado contenía una llave, se vuela/abre la cadena
+            if (poppedBlock && poppedBlock.hasKeyForChainId) {
+              const bx = machineX + (thread.colIdx + 0.5) * colW;
+              spawnParticles(bx, machineH, '#FDE047', 18);
+              unlockChainById(poppedBlock.hasKeyForChainId);
+              updateGridVisibilityAndReachability(true);
+            }
+
             if (slot.count >= BLOCKS_PER_SPOOL) {
-              slot.displayFill = 1;
               sound.playSpoolFull();
-              spawnParticles(sx, slotY, PALETTE[slot.color].main, 22);
-              addFloatingText('100%', sx, slotY - 26, '#FFF59D');
+              spawnParticles(sx, slotY, PALETTE[slot.color].main, 16);
+              addFloatingText('100%', sx, slotY - 22, '#FEF08A');
               state.slots[sIdx] = null;
               break;
             }
@@ -1514,8 +1518,55 @@
       });
     }
 
+    // Dibuja una llave dorada vectorial reutilizable
+    function drawGoldenKeyIcon(cx, cy, size, innerHoleColor) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 4);
+      const kw = size;
+
+      // Sombra suave
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.45)';
+      ctx.beginPath();
+      ctx.arc(-kw * 0.35, 3, kw * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cuerpo dorado de la llave con borde oscuro grueso
+      ctx.fillStyle = '#FDE047';
+      ctx.strokeStyle = '#451A03';
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+
+      // Vástago
+      ctx.beginPath();
+      ctx.roundRect(-kw * 0.15, -kw * 0.11, kw * 0.72, kw * 0.22, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dientes
+      ctx.fillRect(kw * 0.24, kw * 0.08, kw * 0.12, kw * 0.18);
+      ctx.strokeRect(kw * 0.24, kw * 0.08, kw * 0.12, kw * 0.18);
+      ctx.fillRect(kw * 0.42, kw * 0.08, kw * 0.12, kw * 0.22);
+      ctx.strokeRect(kw * 0.42, kw * 0.08, kw * 0.12, kw * 0.22);
+
+      // Cabeza circular
+      ctx.beginPath();
+      ctx.arc(-kw * 0.32, 0, kw * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Agujero interior
+      ctx.fillStyle = innerHoleColor;
+      ctx.beginPath();
+      ctx.arc(-kw * 0.32, 0, kw * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Dibuja la textura entramada de punto de cada bloque de tejido
-    function drawKnitBlock(x, y, w, h, colorKey, isBottomExposed, shrinkRatio = 0) {
+    function drawKnitBlock(x, y, w, h, blockObj, isBottomExposed, shrinkRatio = 0) {
+      const colorKey = blockObj.color;
       const pal = PALETTE[colorKey];
       const effectiveH = h * (1 - shrinkRatio);
       if (effectiveH <= 1) return;
@@ -1557,6 +1608,12 @@
           ctx.fill();
         }
       }
+
+      // Si el bloque de tejido contiene una llave, dibujarla bien visible en su centro
+      if (blockObj.hasKeyForChainId && effectiveH > 12) {
+        const iconSize = Math.min(w, effectiveH) * 0.78;
+        drawGoldenKeyIcon(x + w / 2, y + effectiveH / 2, iconSize, pal.main);
+      }
       ctx.restore();
     }
 
@@ -1593,11 +1650,11 @@
 
         const maxDraw = Math.min(colStack.length, visibleBlocksCount);
         for (let idx = 0; idx < maxDraw; idx++) {
-          const colorKey = colStack[idx];
+          const blockObj = colStack[idx];
           const isBottom = idx === 0;
           const by = startY - idx * blockH + (isBottom ? 12 : 0);
           const shrink = isBottom ? activeThreadProgress * 0.65 : 0;
-          drawKnitBlock(cx + 1, by, colW - 2, blockH, colorKey, isBottom, shrink);
+          drawKnitBlock(cx + 1, by, colW - 2, blockH, blockObj, isBottom, shrink);
         }
       }
 
@@ -1912,16 +1969,6 @@
           const cx = gridX + (c + 0.5) * cellSize;
           const cy = gridY + (r + 0.5) * cellSize;
           drawTopDownSpool(cx, cy, radius, cell);
-
-          // Dibujar llave si esta bobina abre una cadena
-          if (cell.hasKeyForChainId) {
-            ctx.save();
-            ctx.font = `${Math.round(cellSize * 0.34)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🔑', cx + radius * 0.45, cy - radius * 0.45);
-            ctx.restore();
-          }
 
           // Dibujar bloque de hielo translúcido si tiene capas de hielo
           if (cell.iceLayers > 0) {
