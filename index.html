@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Teji2 - Puzzle de Hilos y Bobinas</title>
+  <link rel="icon" type="image/png" href="hilo.png" />
+  <link rel="apple-touch-icon" href="hilo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #262C52;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #gameWrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      background: #B8C1FF;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Modales superpuestos estilizados */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 30, 62, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F3F5FF 100%);
+      border: 4px solid #FFFFFF;
+      border-radius: 28px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(18, 22, 48, 0.4), inset 0 -4px 0 #D8E0FF;
+      transform: scale(0.9);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .badge-win {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .badge-lose {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .modal-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #262C52;
+      margin-bottom: 8px;
+    }
+
+    .modal-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #5C6594;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .reward-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+      color: #B45309;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 8px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 20px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+    }
+
+    .btn-win {
+      background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+      box-shadow: 0 6px 0 #15803D, 0 10px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-lose {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      box-shadow: 0 6px 0 #9F1239, 0 10px 20px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-buy {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+      box-shadow: 0 6px 0 #92400E, 0 10px 20px rgba(217, 119, 6, 0.35);
+      color: #FFFFFF;
+    }
+
+    .status-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .status-pill {
+      background: #EEF2FF;
+      border: 2px solid #C7D2FE;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #262C52;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-header {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(38, 44, 82, 0.72);
+      backdrop-filter: blur(4px);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 4px 16px 4px 8px;
+      z-index: 10;
+      pointer-events: none;
+      box-shadow: 0 6px 14px rgba(25, 30, 62, 0.28);
+    }
+
+    .brand-header img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+    }
+
+    .brand-header span {
+      font-size: 18px;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 0 #262C52;
+    }
+
+    .modal-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      margin: 0 auto 10px auto;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(38, 44, 82, 0.25));
+    }
+  </style>
+</head>
+<body>
+  <div id="gameWrapper">
+    <div class="brand-header">
+      <img src="hilo.png" alt="Logo Teji2" onerror="this.style.display='none'" />
+      <span>Teji2</span>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Modal de Victoria -->
+    <div id="winModal" class="modal-overlay">
+      <div class="modal-card">
+        <img src="hilo.png" alt="Teji2" class="modal-logo" onerror="this.style.display='none'" />
+        <div class="modal-badge badge-win">Teji2 • ¡Nivel Completado!</div>
+        <h2 class="modal-title">¡Excelente Tejido!</h2>
+        <p class="modal-subtitle" id="winSubtitle">Has desenredado todos los nudos con éxito.</p>
+        <div class="reward-pill">
+          <span>🪙</span>
+          <span id="winRewardText">+100</span>
+        </div>
+        <button id="nextLevelBtn" class="btn-primary btn-win">Siguiente Nivel</button>
+      </div>
+    </div>
+
+    <!-- Modal de Derrota / Gestión de Vidas -->
+    <div id="loseModal" class="modal-overlay">
+      <div class="modal-card">
+        <img src="hilo.png" alt="Teji2" class="modal-logo" onerror="this.style.display='none'" />
+        <div id="loseBadge" class="modal-badge badge-lose">Teji2 • Sin Ranuras Libres</div>
+        <h2 id="loseTitle" class="modal-title">¡Tablero Bloqueado!</h2>
+        <p id="loseSubtitle" class="modal-subtitle">Las 7 ranuras están llenas y ninguna bobina coincide con los hilos disponibles arriba.</p>
+        <div class="status-pills">
+          <div class="status-pill"><span>❤️</span><span id="modalLivesText">4</span></div>
+          <div class="status-pill"><span>🪙</span><span id="modalCoinsText">300</span></div>
+        </div>
+        <button id="loseActionBtn" class="btn-primary btn-lose">Reintentar Nivel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CONFIGURACIÓN Y PALETA DE COLORES
+    // ==========================================
+    const PALETTE = {
+      red:    { main: '#E53935', light: '#FF7961', dark: '#AB000D', thread: '#EF5350', name: 'Rojo' },
+      blue:   { main: '#29B6F6', light: '#73E8FF', dark: '#0086C3', thread: '#4FC3F7', name: 'Celeste' },
+      green:  { main: '#43A047', light: '#76D275', dark: '#00701A', thread: '#66BB6A', name: 'Verde' },
+      purple: { main: '#8E24AA', light: '#C158DC', dark: '#5C007A', thread: '#AB47BC', name: 'Púrpura' },
+      orange: { main: '#FB8C00', light: '#FFBD45', dark: '#C25E00', thread: '#FFA726', name: 'Naranja' },
+      beige:  { main: '#D7CCC8', light: '#FFFFFB', dark: '#A69B97', thread: '#EFEBE9', name: 'Crema' },
+      lilac:  { main: '#B388FF', light: '#E7B9FF', dark: '#805ACB', thread: '#CE93D8', name: 'Lila' },
+      pink:   { main: '#F06292', light: '#FF94C2', dark: '#BA2D65', thread: '#F48FB1', name: 'Rosa' },
+      yellow: { main: '#FDD835', light: '#FFFF6B', dark: '#C6A700', thread: '#FFEE58', name: 'Amarillo' },
+      teal:   { main: '#00ACC1', light: '#5DDEF4', dark: '#007C91', thread: '#26C6DA', name: 'Turquesa' }
+    };
+
+    const COLOR_KEYS = Object.keys(PALETTE);
+    const SLOT_COUNT = 7;
+    const FABRIC_COLS = 4;
+    const BLOCKS_PER_SPOOL = 3; // Cada bloque equivale a 33.3%
+    const MAX_LIVES = 5;
+    const INITIAL_COINS = 300;
+    const REFILL_COST = 200;
+
+    // ==========================================
+    // 2. SINTETIZADOR DE SONIDO (WEB AUDIO API)
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      playSelect() {
+        this.playTone(440, 'sine', 0.12, 0.15, 660);
+      }
+
+      playBlocked() {
+        this.playTone(160, 'triangle', 0.14, 0.16, 110);
+      }
+
+      playReveal() {
+        this.playTone(580, 'sine', 0.16, 0.1, 880);
+      }
+
+      playUnravel(step) {
+        const base = 360 + step * 90;
+        this.playTone(base, 'sine', 0.14, 0.12, base + 120);
+      }
+
+      playSpoolFull() {
+        this.playTone(523.25, 'triangle', 0.12, 0.15);
+        setTimeout(() => this.playTone(659.25, 'triangle', 0.12, 0.15), 70);
+        setTimeout(() => this.playTone(783.99, 'triangle', 0.2, 0.18), 140);
+      }
+
+      playWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'triangle', 0.28, 0.16), idx * 110);
+        });
+      }
+
+      playLose() {
+        [330, 293.66, 261.63, 220].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'sawtooth', 0.24, 0.1), idx * 130);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ==========================================
+    // 3. ESTADO DEL JUEGO Y GENERADOR DE NIVELES
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const winModal = document.getElementById('winModal');
+    const loseModal = document.getElementById('loseModal');
+
+    let state = {
+      level: 1,
+      bestLevel: 1,
+      lives: MAX_LIVES,
+      coins: INITIAL_COINS,
+      status: 'playing', // 'playing' | 'won' | 'lost'
+      rows: 3,
+      cols: 5,
+      columns: [[], [], [], []], // Cada elemento es stack; índice 0 = inferior expuesto
+      slots: new Array(SLOT_COUNT).fill(null), // { color, count (0..3), displayFill, popAnim, activeThreads }
+      grid: [],
+      flyingSpools: [], // Bobinas viajando de la cuadrícula a una ranura
+      particles: [],
+      floatingTexts: [],
+      hintTimer: 0,
+      loseCheckTimer: 0,
+      uiButtons: {
+        restart: { x: 0, y: 0, r: 22 },
+        mute: { x: 0, y: 0, r: 22 }
+      },
+      layout: {}
+    };
+
+    // Cargar progreso guardado si existe
+    try {
+      const savedLevel = localStorage.getItem('teji2_level');
+      const savedBest = localStorage.getItem('teji2_best_level');
+      const savedLives = localStorage.getItem('teji2_lives');
+      const savedCoins = localStorage.getItem('teji2_coins');
+      if (savedLevel) state.level = Math.max(1, parseInt(savedLevel, 10));
+      if (savedBest) state.bestLevel = Math.max(state.level, parseInt(savedBest, 10));
+      else state.bestLevel = state.level;
+      if (savedLives !== null) state.lives = Math.max(0, Math.min(MAX_LIVES, parseInt(savedLives, 10)));
+      if (savedCoins !== null) state.coins = Math.max(0, parseInt(savedCoins, 10));
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        if (state.level > state.bestLevel) {
+          state.bestLevel = state.level;
+        }
+        localStorage.setItem('teji2_level', String(state.level));
+        localStorage.setItem('teji2_best_level', String(state.bestLevel));
+        localStorage.setItem('teji2_lives', String(state.lives));
+        localStorage.setItem('teji2_coins', String(state.coins));
+      } catch (e) {}
+    }
+
+    function resetEntireGame() {
+      // Conserva state.bestLevel como récord histórico en el navegador
+      state.level = 1;
+      state.lives = MAX_LIVES;
+      state.coins = INITIAL_COINS;
+      saveProgress();
+      startLevel(1);
+    }
+
+    // Genera un nivel garantizado matemáticamente para ser resoluble
+    function generateLevelData(levelNum) {
+      let rows = 3;
+      let cols = 4;
+      let numColors = 4;
+      let mysteryRatio = 0;
+
+      if (levelNum === 1) {
+        rows = 2; cols = 4; numColors = 4; mysteryRatio = 0;
+      } else if (levelNum === 2) {
+        rows = 3; cols = 4; numColors = 4; mysteryRatio = 0.25;
+      } else if (levelNum === 3) {
+        rows = 3; cols = 5; numColors = 5; mysteryRatio = 0.35;
+      } else if (levelNum === 4) {
+        rows = 4; cols = 5; numColors = 6; mysteryRatio = 0.45;
+      } else if (levelNum === 5) {
+        rows = 4; cols = 6; numColors = 7; mysteryRatio = 0.5;
+      } else {
+        rows = Math.min(6, 4 + Math.floor((levelNum - 4) / 3));
+        cols = Math.min(6, 5 + ((levelNum % 2 === 0) ? 1 : 0));
+        numColors = Math.min(COLOR_KEYS.length, 6 + Math.floor(levelNum / 3));
+        mysteryRatio = 0.55;
+      }
+
+      const totalSpools = rows * cols; // Ej. 12, 15, 20, 24...
+      const chosenColors = [...COLOR_KEYS].sort(() => Math.random() - 0.5).slice(0, numColors);
+
+      // Crear lista de bobinas y bloques (cada bobina = 3 bloques de tejido)
+      const spoolColors = [];
+      const fabricBlocks = [];
+
+      for (let i = 0; i < totalSpools; i++) {
+        const color = chosenColors[i % chosenColors.length];
+        spoolColors.push(color);
+        for (let b = 0; b < BLOCKS_PER_SPOOL; b++) {
+          fabricBlocks.push(color);
+        }
+      }
+
+      // Mezclar bloques y repartirlos en las 4 columnas superiores
+      for (let i = fabricBlocks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fabricBlocks[i], fabricBlocks[j]] = [fabricBlocks[j], fabricBlocks[i]];
+      }
+
+      const columns = Array.from({ length: FABRIC_COLS }, () => []);
+      fabricBlocks.forEach((color, idx) => {
+        columns[idx % FABRIC_COLS].push(color);
+      });
+
+      // Mezclar bobinas para la cuadrícula inferior
+      for (let i = spoolColors.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [spoolColors[i], spoolColors[j]] = [spoolColors[j], spoolColors[i]];
+      }
+
+      const grid = [];
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        const rowArr = [];
+        for (let c = 0; c < cols; c++) {
+          const color = spoolColors[idx++];
+          // La fila 0 nunca empieza oculta; las filas inferiores tienen '?' según la dificultad
+          const isHidden = r > 0 && Math.random() < mysteryRatio;
+          rowArr.push({
+            color,
+            hidden: isHidden,
+            isFree: r === 0,
+            revealAnim: isHidden ? 0 : 1,
+            shakeTimer: 0
+          });
+        }
+        grid.push(rowArr);
+      }
+
+      return { rows, cols, columns, grid };
+    }
+
+    function startLevel(lvl) {
+      if (state.lives <= 0) {
+        openOutOfLivesModal();
+        return;
+      }
+
+      state.level = lvl;
+      state.status = 'playing';
+      state.slots = new Array(SLOT_COUNT).fill(null);
+      state.flyingSpools = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      state.loseCheckTimer = 0;
+
+      const data = generateLevelData(lvl);
+      state.rows = data.rows;
+      state.cols = data.cols;
+      state.columns = data.columns;
+      state.grid = data.grid;
+
+      winModal.classList.remove('active');
+      loseModal.classList.remove('active');
+
+      resizeCanvas();
+      updateGridVisibilityAndReachability(false);
+      saveProgress();
+    }
+
+    // ==========================================
+    // 4. LÓGICA DE PATHFINDING Y VISIBILIDAD
+    // ==========================================
+    function hasClearPathToTop(r, c) {
+      if (r === 0) return true;
+
+      const visited = Array.from({ length: state.rows }, () => Array(state.cols).fill(false));
+      const queue = [[r, c]];
+      visited[r][c] = true;
+
+      const dirs = [
+        [-1, 0], // Arriba
+        [1, 0],  // Abajo
+        [0, -1], // Izquierda
+        [0, 1]   // Derecha
+      ];
+
+      while (queue.length > 0) {
+        const [cr, cc] = queue.shift();
+        if (cr === 0) return true;
+
+        for (const [dr, dc] of dirs) {
+          const nr = cr + dr;
+          const nc = cc + dc;
+          if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && !visited[nr][nc]) {
+            if (state.grid[nr][nc] === null) {
+              visited[nr][nc] = true;
+              queue.push([nr, nc]);
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function updateGridVisibilityAndReachability(playFx = true) {
+      for (let pass = 0; pass < 2; pass++) {
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const cell = state.grid[r][c];
+            if (!cell) continue;
+
+            const reachable = hasClearPathToTop(r, c);
+            cell.isFree = reachable;
+
+            // Revela '?' cuando se libera la celda superior (r-1) o tiene camino despejado
+            if (cell.hidden) {
+              const frontCleared = r === 0 || state.grid[r - 1][c] === null;
+              if (frontCleared || reachable) {
+                cell.hidden = false;
+                cell.revealAnim = playFx ? 0.05 : 1;
+                cell.shakeTimer = 0;
+                cell.isFree = hasClearPathToTop(r, c);
+
+                if (playFx && state.layout && state.layout.cellSize) {
+                  sound.playReveal();
+                  spawnParticles(
+                    state.layout.gridX + (c + 0.5) * state.layout.cellSize,
+                    state.layout.gridY + (r + 0.5) * state.layout.cellSize,
+                    PALETTE[cell.color].light,
+                    10
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ==========================================
+    // 5. MECÁNICA DE DESENREDADO Y RANURAS
+    // ==========================================
+    function getFirstEmptySlotIndex() {
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const reserved = state.flyingSpools.some(fs => fs.targetSlot === i);
+        if (state.slots[i] === null && !reserved) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function handleSpoolClick(r, c) {
+      if (state.status !== 'playing') return;
+      const cell = state.grid[r][c];
+      if (!cell) return;
+
+      const canMove = hasClearPathToTop(r, c);
+      cell.isFree = canMove;
+
+      if (cell.hidden && canMove) {
+        cell.hidden = false;
+        cell.revealAnim = 1;
+      }
+
+      if (cell.hidden || !canMove) {
+        cell.shakeTimer = 0.35;
+        sound.playBlocked();
+        return;
+      }
+
+      const targetSlot = getFirstEmptySlotIndex();
+      if (targetSlot === -1) {
+        cell.shakeTimer = 0.35;
+        sound.playBlocked();
+        return;
+      }
+
+      const { gridX, gridY, cellSize, slotY, slotPositions } = state.layout;
+      const startX = gridX + (c + 0.5) * cellSize;
+      const startY = gridY + (r + 0.5) * cellSize;
+      const endX = slotPositions[targetSlot].x;
+      const endY = slotY;
+
+      state.grid[r][c] = null;
+      sound.playSelect();
+
+      state.flyingSpools.push({
+        color: cell.color,
+        startX,
+        startY,
+        endX,
+        endY,
+        targetSlot,
+        t: 0
+      });
+
+      updateGridVisibilityAndReachability(true);
+    }
+
+    function openOutOfLivesModal() {
+      state.status = 'lost';
+      const badge = document.getElementById('loseBadge');
+      const title = document.getElementById('loseTitle');
+      const subtitle = document.getElementById('loseSubtitle');
+      const livesTxt = document.getElementById('modalLivesText');
+      const coinsTxt = document.getElementById('modalCoinsText');
+      const actionBtn = document.getElementById('loseActionBtn');
+
+      livesTxt.textContent = `${state.lives}/${MAX_LIVES}`;
+      coinsTxt.textContent = `${state.coins}`;
+
+      if (state.lives > 0) {
+        badge.textContent = 'Nivel Fallido (-1 ❤️)';
+        title.textContent = '¡Tablero Bloqueado!';
+        subtitle.textContent = `Las 7 ranuras se llenaron sin coincidencias. Te quedan ${state.lives} ${state.lives === 1 ? 'vida' : 'vidas'}.`;
+        actionBtn.textContent = 'Reintentar Nivel';
+        actionBtn.className = 'btn-primary btn-lose';
+        actionBtn.dataset.mode = 'retry';
+      } else if (state.coins >= REFILL_COST) {
+        badge.textContent = '¡Sin Vidas!';
+        title.textContent = 'Recargar Vidas';
+        subtitle.textContent = `Te has quedado sin vidas, pero puedes usar tus monedas para recargar ${MAX_LIVES} vidas y continuar en el Nivel ${state.level}.`;
+        actionBtn.textContent = `Comprar Vidas (${REFILL_COST} 🪙)`;
+        actionBtn.className = 'btn-primary btn-buy';
+        actionBtn.dataset.mode = 'buy';
+      } else {
+        badge.textContent = `🏆 Récord: Nivel ${state.bestLevel}`;
+        title.textContent = 'Sin Vidas ni Monedas';
+        subtitle.textContent = `Llegaste hasta el Nivel ${state.level}. Tu mejor marca histórica guardada es el Nivel ${state.bestLevel}. ¡Intenta superarla!`;
+        actionBtn.textContent = 'Reiniciar desde Nivel 1';
+        actionBtn.className = 'btn-primary btn-lose';
+        actionBtn.dataset.mode = 'reset';
+      }
+
+      loseModal.classList.add('active');
+    }
+
+    function triggerLevelLoss() {
+      if (state.status !== 'playing') return;
+      state.lives = Math.max(0, state.lives - 1);
+      saveProgress();
+      sound.playLose();
+      openOutOfLivesModal();
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 70 + Math.random() * 140;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          size: 3 + Math.random() * 4,
+          color,
+          alpha: 1,
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function addFloatingText(text, x, y, color = '#FFFFFF') {
+      state.floatingTexts.push({
+        text,
+        x,
+        y,
+        color,
+        alpha: 1,
+        vy: -45
+      });
+    }
+
+    // ==========================================
+    // 6. BUCLE DE ACTUALIZACIÓN (FÍSICA Y ESTADO)
+    // ==========================================
+    function update(dt) {
+      state.hintTimer += dt;
+
+      // 1. Actualizar temblores y animaciones de revelación en la cuadrícula
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (!cell) continue;
+          if (cell.shakeTimer > 0) cell.shakeTimer = Math.max(0, cell.shakeTimer - dt);
+          if (cell.revealAnim < 1) cell.revealAnim = Math.min(1, cell.revealAnim + dt * 4);
+        }
+      }
+
+      // 2. Actualizar bobinas volando hacia las ranuras
+      for (let i = state.flyingSpools.length - 1; i >= 0; i--) {
+        const fs = state.flyingSpools[i];
+        fs.t += dt * 4.8;
+        if (fs.t >= 1) {
+          state.slots[fs.targetSlot] = {
+            color: fs.color,
+            count: 0,
+            displayFill: 0,
+            popAnim: 1,
+            activeThreads: []
+          };
+          state.flyingSpools.splice(i, 1);
+        }
+      }
+
+      // 3. Procesar hilos activos y emparejamiento con las 4 columnas superiores
+      let anyUnravelingActive = false;
+
+      for (let sIdx = 0; sIdx < SLOT_COUNT; sIdx++) {
+        const slot = state.slots[sIdx];
+        if (!slot) continue;
+
+        if (slot.popAnim > 0) {
+          slot.popAnim = Math.max(0, slot.popAnim - dt * 3.5);
+        }
+
+        const targetFill = slot.count / BLOCKS_PER_SPOOL;
+        slot.displayFill += (targetFill - slot.displayFill) * Math.min(1, dt * 12);
+
+        const activeCount = slot.activeThreads.length;
+        const capacityLeft = BLOCKS_PER_SPOOL - (slot.count + activeCount);
+
+        if (capacityLeft > 0) {
+          for (let colIdx = 0; colIdx < FABRIC_COLS; colIdx++) {
+            if (slot.count + slot.activeThreads.length >= BLOCKS_PER_SPOOL) break;
+
+            const colStack = state.columns[colIdx];
+            if (colStack.length === 0) continue;
+
+            const alreadyTargeted = state.slots.some(
+              otherSlot => otherSlot && otherSlot.activeThreads.some(t => t.colIdx === colIdx)
+            );
+            if (alreadyTargeted) continue;
+
+            if (colStack[0] === slot.color) {
+              slot.activeThreads.push({
+                colIdx,
+                progress: 0
+              });
+            }
+          }
+        }
+
+        for (let tIdx = slot.activeThreads.length - 1; tIdx >= 0; tIdx--) {
+          anyUnravelingActive = true;
+          const thread = slot.activeThreads[tIdx];
+          thread.progress += dt * 2.15;
+
+          if (thread.progress >= 1) {
+            state.columns[thread.colIdx].shift();
+            slot.count += 1;
+            slot.activeThreads.splice(tIdx, 1);
+            sound.playUnravel(slot.count);
+
+            const { slotPositions, slotY } = state.layout;
+            const sx = slotPositions[sIdx].x;
+            spawnParticles(sx, slotY, PALETTE[slot.color].light, 8);
+
+            if (slot.count >= BLOCKS_PER_SPOOL) {
+              slot.displayFill = 1;
+              sound.playSpoolFull();
+              spawnParticles(sx, slotY, PALETTE[slot.color].main, 22);
+              addFloatingText('100%', sx, slotY - 26, '#FFF59D');
+              state.slots[sIdx] = null;
+              break;
+            }
+          }
+        }
+      }
+
+      // 4. Actualizar partículas y textos flotantes
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        p.life -= dt;
+        p.alpha = Math.max(0, p.life * 1.8);
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.2;
+        if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+      }
+
+      // 5. Comprobar victoria o derrota
+      if (state.status === 'playing') {
+        const allFabricCleared = state.columns.every(col => col.length === 0);
+        if (allFabricCleared && state.flyingSpools.length === 0 && !anyUnravelingActive) {
+          state.status = 'won';
+          const isNewRecord = (state.level + 1) > state.bestLevel;
+          if (state.level + 1 > state.bestLevel) {
+            state.bestLevel = state.level + 1;
+          }
+          const reward = 100 + state.level * 15;
+          state.coins += reward;
+          saveProgress();
+          sound.playWin();
+          document.getElementById('winRewardText').textContent = `+${reward}`;
+          document.getElementById('winSubtitle').textContent = isNewRecord
+            ? `¡Nuevo récord personal! Desbloqueaste el Nivel ${state.bestLevel}.`
+            : `¡Completaste el Nivel ${state.level}! (Récord: Nivel ${state.bestLevel})`;
+          setTimeout(() => winModal.classList.add('active'), 350);
+          return;
+        }
+
+        const allSlotsOccupied = state.slots.every(s => s !== null);
+        if (allSlotsOccupied && state.flyingSpools.length === 0 && !anyUnravelingActive) {
+          state.loseCheckTimer += dt;
+          if (state.loseCheckTimer > 0.55) {
+            triggerLevelLoss();
+          }
+        } else {
+          state.loseCheckTimer = 0;
+        }
+      }
+    }
+
+    // ==========================================
+    // 7. RENDERIZADO PROCEDURAL EN CANVAS 2D
+    // ==========================================
+    function drawOutlinedText(text, x, y, size, fill, stroke, lineWidth = 4) {
+      ctx.save();
+      ctx.font = `900 ${size}px 'Nunito', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawHUD(w, h) {
+      // Botón Reiniciar (arriba izquierda)
+      const rb = state.uiButtons.restart;
+      ctx.save();
+      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
+      ctx.beginPath();
+      ctx.arc(rb.x, rb.y + 3, rb.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#CFD8DC';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(rb.x, rb.y, rb.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#37474F';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.arc(rb.x, rb.y + 1, 8, -Math.PI * 0.8, Math.PI * 0.65);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rb.x - 9, rb.y - 6);
+      ctx.lineTo(rb.x - 9, rb.y - 1);
+      ctx.lineTo(rb.x - 4, rb.y - 1);
+      ctx.stroke();
+      ctx.restore();
+
+      drawOutlinedText(`Level ${state.level}`, rb.x + 12, rb.y + 35, 16, '#FFFFFF', '#262C52', 4);
+      drawOutlinedText(`🏆 Máx: ${state.bestLevel}`, rb.x + 16, rb.y + 54, 12, '#FFE082', '#262C52', 3.2);
+
+      // Botón Silenciar / Sonido (arriba derecha)
+      const mb = state.uiButtons.mute;
+      ctx.save();
+      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
+      ctx.beginPath();
+      ctx.arc(mb.x, mb.y + 3, mb.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#CFD8DC';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(mb.x, mb.y, mb.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#37474F';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sound.muted ? '🔇' : '🔊', mb.x, mb.y + 1);
+      ctx.restore();
+
+      // Contador de Vidas (Corazones)
+      ctx.save();
+      const lifePillW = 78;
+      const pillH = 26;
+      const lifePillX = w - lifePillW - 14;
+      const lifePillY = 60;
+      ctx.fillStyle = 'rgba(38, 44, 82, 0.35)';
+      ctx.beginPath();
+      ctx.roundRect(lifePillX, lifePillY, lifePillW, pillH, 13);
+      ctx.fill();
+
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❤️', lifePillX + 16, lifePillY + pillH / 2 + 1);
+      drawOutlinedText(`${state.lives}/${MAX_LIVES}`, lifePillX + 48, lifePillY + pillH / 2 + 1, 13, '#FFFFFF', '#262C52', 3);
+
+      // Contador de Monedas
+      const coinPillW = 86;
+      const coinPillX = w - coinPillW - 14;
+      const coinPillY = 90;
+      ctx.fillStyle = 'rgba(38, 44, 82, 0.35)';
+      ctx.beginPath();
+      ctx.roundRect(coinPillX, coinPillY, coinPillW, pillH, 13);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFD54F';
+      ctx.strokeStyle = '#F57F17';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(coinPillX + 14, coinPillY + pillH / 2, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawOutlinedText(`${state.coins}`, coinPillX + 52, coinPillY + pillH / 2 + 1, 13, '#FFFFFF', '#262C52', 3);
+      ctx.restore();
+    }
+
+    function drawDecorations(w, h) {
+      // Imperdible decorativo izquierdo
+      ctx.save();
+      ctx.translate(38, 125);
+      ctx.rotate(0.32);
+      ctx.strokeStyle = '#29B6F6';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.roundRect(-7, -22, 14, 44, 7);
+      ctx.stroke();
+      ctx.fillStyle = '#0288D1';
+      ctx.beginPath();
+      ctx.roundRect(-9, -24, 18, 10, 4);
+      ctx.fill();
+      ctx.restore();
+
+      // Botones decorativos derechos
+      const buttons = [
+        { x: w - 42, y: 142, r: 13, color: '#FFEE58', rim: '#FBC02D' },
+        { x: w - 52, y: 165, r: 14, color: '#F48FB1', rim: '#EC407A' },
+        { x: w - 26, y: 170, r: 13, color: '#EF5350', rim: '#C62828' }
+      ];
+      buttons.forEach(b => {
+        ctx.save();
+        ctx.fillStyle = b.rim;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y + 2, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        const o = b.r * 0.3;
+        [[-o, -o], [o, -o], [-o, o], [o, o]].forEach(([dx, dy]) => {
+          ctx.beginPath();
+          ctx.arc(b.x + dx, b.y + dy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      });
+    }
+
+    // Dibuja la textura entramada de punto de cada bloque de tejido
+    function drawKnitBlock(x, y, w, h, colorKey, isBottomExposed, shrinkRatio = 0) {
+      const pal = PALETTE[colorKey];
+      const effectiveH = h * (1 - shrinkRatio);
+      if (effectiveH <= 1) return;
+
+      ctx.save();
+      ctx.fillStyle = pal.main;
+      ctx.fillRect(x, y, w, effectiveH);
+
+      // Borde sutil entre columnas y bloques
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, effectiveH - 1);
+
+      // Patrón de puntadas en V (tejido de punto)
+      ctx.strokeStyle = pal.light;
+      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = 0.45;
+      const stepX = 8;
+      const stepY = 7;
+      for (let py = y + 4; py < y + effectiveH - 2; py += stepY) {
+        for (let px = x + 4; px < x + w - 3; px += stepX) {
+          ctx.beginPath();
+          ctx.moveTo(px - 2.2, py - 2);
+          ctx.lineTo(px, py + 1.5);
+          ctx.lineTo(px + 2.2, py - 2);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Flecos inferiores si es el bloque expuesto
+      if (isBottomExposed) {
+        ctx.fillStyle = pal.dark;
+        const fringeCount = 5;
+        const fw = (w - 6) / fringeCount;
+        for (let f = 0; f < fringeCount; f++) {
+          ctx.beginPath();
+          ctx.roundRect(x + 3 + f * fw + 1, y + effectiveH - 1, fw - 2, 5, 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawFabricMachine(w, h) {
+      const { machineX, machineY, machineW, machineH, colW, blockH } = state.layout;
+
+      ctx.save();
+      // Marco contenedor del telar
+      ctx.fillStyle = 'rgba(130, 142, 210, 0.48)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(machineX - 8, -10, machineW + 16, machineH + 10, [0, 0, 14, 14]);
+      ctx.fill();
+      ctx.stroke();
+
+      const visibleBlocksCount = 6;
+      const startY = machineH - blockH;
+
+      for (let c = 0; c < FABRIC_COLS; c++) {
+        const colStack = state.columns[c];
+        const cx = machineX + c * colW;
+
+        let activeThreadProgress = 0;
+        for (const s of state.slots) {
+          if (s) {
+            const found = s.activeThreads.find(t => t.colIdx === c);
+            if (found) {
+              activeThreadProgress = found.progress;
+              break;
+            }
+          }
+        }
+
+        const maxDraw = Math.min(colStack.length, visibleBlocksCount);
+        for (let idx = 0; idx < maxDraw; idx++) {
+          const colorKey = colStack[idx];
+          const isBottom = idx === 0;
+          const by = startY - idx * blockH + (isBottom ? 12 : 0);
+          const shrink = isBottom ? activeThreadProgress * 0.65 : 0;
+          drawKnitBlock(cx + 1, by, colW - 2, blockH, colorKey, isBottom, shrink);
+        }
+      }
+
+      // Barra acrílica transparente inferior de la máquina
+      ctx.fillStyle = 'rgba(70, 82, 145, 0.35)';
+      ctx.fillRect(machineX - 10, machineH - 8, machineW + 20, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.fillRect(machineX - 10, machineH - 8, machineW + 20, 2);
+      ctx.restore();
+    }
+
+    // Dibuja una bobina horizontal (para las 7 ranuras centrales)
+    function drawHorizontalSpool(cx, cy, width, height, colorKey, fillRatio, popScale = 1) {
+      const pal = PALETTE[colorKey];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(popScale, popScale);
+
+      const flangeW = 6;
+      const flangeH = height;
+      const coreW = width - flangeW * 2;
+      const coreH = height * 0.66;
+
+      // Sombra inferior
+      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
+      ctx.beginPath();
+      ctx.roundRect(-width / 2, -flangeH / 2 + 4, width, flangeH, 4);
+      ctx.fill();
+
+      // Eje interior vacío
+      ctx.fillStyle = '#546E7A';
+      ctx.fillRect(-coreW / 2, -coreH / 2, coreW, coreH);
+
+      // Hilo enrollado proporcional al fillRatio
+      const activeRatio = Math.max(0.18, fillRatio);
+      const threadH = coreH + (flangeH - coreH - 4) * activeRatio;
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.roundRect(-coreW / 2, -threadH / 2, coreW, threadH, 3);
+      ctx.fill();
+
+      // Líneas de vueltas de hilo
+      ctx.strokeStyle = pal.dark;
+      ctx.lineWidth = 1.4;
+      const turns = 6;
+      for (let i = 1; i < turns; i++) {
+        const tx = -coreW / 2 + (coreW / turns) * i;
+        ctx.beginPath();
+        ctx.moveTo(tx, -threadH / 2 + 1);
+        ctx.lineTo(tx, threadH / 2 - 1);
+        ctx.stroke();
+      }
+
+      // Brillo superior en el hilo
+      ctx.fillStyle = pal.light;
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(-coreW / 2 + 2, -threadH / 2 + 2, coreW - 4, 3);
+      ctx.globalAlpha = 1;
+
+      // Tapas laterales (bridas) izquierda y derecha
+      [-width / 2, width / 2 - flangeW].forEach(fx => {
+        ctx.fillStyle = pal.dark;
+        ctx.strokeStyle = '#1E223D';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(fx, -flangeH / 2, flangeW, flangeH, 3);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawSlots(w, h) {
+      const { slotPositions, slotY, slotSize } = state.layout;
+
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const sx = slotPositions[i].x;
+        const sy = slotY;
+
+        // Caja base de la ranura
+        ctx.save();
+        ctx.fillStyle = 'rgba(232, 238, 255, 0.72)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(sx - slotSize / 2, sy - slotSize / 2, slotSize, slotSize, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pernos laterales decorativos
+        ctx.fillStyle = '#90A4AE';
+        ctx.fillRect(sx - slotSize / 2 + 1, sy - 4, 3, 8);
+        ctx.fillRect(sx + slotSize / 2 - 4, sy - 4, 3, 8);
+        ctx.restore();
+
+        const slot = state.slots[i];
+        if (slot) {
+          const popScale = 1 + Math.sin(slot.popAnim * Math.PI) * 0.22;
+          drawHorizontalSpool(sx, sy, slotSize - 6, slotSize - 8, slot.color, slot.displayFill, popScale);
+
+          // Barra de porcentaje inferior
+          const barW = slotSize - 6;
+          const barH = 5;
+          const barY = sy + slotSize / 2 + 5;
+          ctx.save();
+          ctx.fillStyle = 'rgba(38, 44, 82, 0.28)';
+          ctx.beginPath();
+          ctx.roundRect(sx - barW / 2, barY, barW, barH, 2.5);
+          ctx.fill();
+
+          const pct = Math.min(100, Math.round(slot.displayFill * 100));
+          if (pct > 0) {
+            ctx.fillStyle = PALETTE[slot.color].main;
+            ctx.beginPath();
+            ctx.roundRect(sx - barW / 2, barY, barW * (pct / 100), barH, 2.5);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          drawOutlinedText(`${pct}%`, sx, barY + 13, 12, '#FFFFFF', '#262C52', 3);
+        }
+      }
+    }
+
+    function drawActiveThreads() {
+      const { machineX, machineH, colW, slotPositions, slotY } = state.layout;
+
+      for (let sIdx = 0; sIdx < SLOT_COUNT; sIdx++) {
+        const slot = state.slots[sIdx];
+        if (!slot || slot.activeThreads.length === 0) continue;
+
+        const pal = PALETTE[slot.color];
+        const endX = slotPositions[sIdx].x;
+        const endY = slotY - 12;
+
+        for (const thread of slot.activeThreads) {
+          const startX = machineX + (thread.colIdx + 0.5) * colW;
+          const startY = machineH + 10;
+
+          const wave = Math.sin(thread.progress * Math.PI * 5) * 14 * (1 - thread.progress);
+          const cpX = (startX + endX) / 2 + wave;
+          const cpY = (startY + endY) / 2 + 18;
+
+          ctx.save();
+          ctx.strokeStyle = pal.dark;
+          ctx.lineWidth = 6.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.thread;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    // Dibuja una bobina vista desde arriba en la cuadrícula inferior
+    function drawTopDownSpool(cx, cy, radius, cell) {
+      ctx.save();
+
+      const shakeX = cell.shakeTimer > 0 ? Math.sin(cell.shakeTimer * 55) * 5 : 0;
+      ctx.translate(cx + shakeX, cy);
+
+      if (cell.hidden) {
+        // Bobina misteriosa '?'
+        ctx.fillStyle = 'rgba(20, 24, 52, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 4, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#606878';
+        ctx.strokeStyle = '#383E4A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#788296';
+        ctx.beginPath();
+        ctx.arc(0, -1, radius * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawOutlinedText('?', 0, 1, radius * 0.95, '#D0D7E5', '#2E3440', 3.5);
+        ctx.restore();
+        return;
+      }
+
+      const pal = PALETTE[cell.color];
+      const scale = 0.75 + 0.25 * cell.revealAnim;
+      ctx.scale(scale, scale);
+
+      // Sombra proyectada
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.32)';
+      ctx.beginPath();
+      ctx.arc(0, 4.5, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Aro inferior 3D
+      ctx.fillStyle = pal.dark;
+      ctx.strokeStyle = '#1E223D';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 3, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cuerpo principal del carrete
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.arc(0, -1, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Brillo superior
+      ctx.fillStyle = pal.light;
+      ctx.beginPath();
+      ctx.arc(0, -1, radius * 0.78, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = pal.light;
+      ctx.stroke();
+
+      // Orificio central del carrete
+      ctx.fillStyle = pal.dark;
+      ctx.beginPath();
+      ctx.arc(0, -1, radius * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Indicador visual sutil si la bobina está libre para moverse
+      if (cell.isFree) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.hintTimer * 4);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + pulse * 0.35})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -1, radius + 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(25, 30, 62, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawGrid(w, h) {
+      const { gridX, gridY, gridW, gridH, cellSize } = state.layout;
+
+      ctx.save();
+      ctx.fillStyle = '#D9E2FF';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(gridX - 6, gridY - 6, gridW + 12, gridH + 12, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cx = gridX + c * cellSize;
+          const cy = gridY + r * cellSize;
+          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(184, 196, 245, 0.45)' : 'rgba(205, 214, 252, 0.55)';
+          ctx.fillRect(cx + 2, cy + 2, cellSize - 4, cellSize - 4);
+        }
+      }
+      ctx.restore();
+
+      const radius = cellSize * 0.38;
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (!cell) continue;
+          const cx = gridX + (c + 0.5) * cellSize;
+          const cy = gridY + (r + 0.5) * cellSize;
+          drawTopDownSpool(cx, cy, radius, cell);
+        }
+      }
+    }
+
+    function drawFlyingSpools() {
+      const { slotSize } = state.layout;
+      for (const fs of state.flyingSpools) {
+        const ease = 1 - Math.pow(1 - fs.t, 3);
+        const x = fs.startX + (fs.endX - fs.startX) * ease;
+        const arc = Math.sin(fs.t * Math.PI) * 35;
+        const y = fs.startY + (fs.endY - fs.startY) * ease - arc;
+        drawHorizontalSpool(x, y, slotSize - 6, slotSize - 8, fs.color, 0.2, 1.15);
+      }
+    }
+
+    function drawEffects() {
+      for (const p of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const ft of state.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = ft.alpha;
+        drawOutlinedText(ft.text, ft.x, ft.y, 16, ft.color, '#262C52', 3.5);
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Fondo dividido (Lavanda superior y Lavanda profundo inferior)
+      const splitY = state.layout.gridY - 22;
+      ctx.fillStyle = '#B8C1FF';
+      ctx.fillRect(0, 0, w, splitY);
+
+      ctx.fillStyle = '#7E74D8';
+      ctx.fillRect(0, splitY, w, h - splitY);
+
+      ctx.fillStyle = 'rgba(40, 45, 90, 0.14)';
+      ctx.fillRect(0, splitY - 2, w, 4);
+
+      // 2. Decoraciones y HUD
+      drawDecorations(w, h);
+      drawHUD(w, h);
+
+      // 3. Máquina de tejido superior
+      drawFabricMachine(w, h);
+
+      // 4. Fila de 7 ranuras intermedias
+      drawSlots(w, h);
+
+      // 5. Hilos animados conectando tejido -> ranuras
+      drawActiveThreads();
+
+      // 6. Cuadrícula inferior de bobinas
+      drawGrid(w, h);
+
+      // 7. Bobinas volando hacia sus ranuras
+      drawFlyingSpools();
+
+      // 8. Partículas y textos flotantes
+      drawEffects();
+    }
+
+    // ==========================================
+    // 8. CONTROLES (RATÓN Y TÁCTIL)
+    // ==========================================
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function handleCanvasTap(evt) {
+      evt.preventDefault();
+      sound.init();
+
+      const pos = getPointerPos(evt);
+      const { restart, mute } = state.uiButtons;
+
+      // Botón Reiniciar
+      if (Math.hypot(pos.x - restart.x, pos.y - restart.y) <= restart.r + 6) {
+        if (state.status === 'playing') {
+          const movedAny = state.slots.some(s => s !== null) || state.flyingSpools.length > 0;
+          if (movedAny) {
+            triggerLevelLoss();
+          } else {
+            sound.playSelect();
+            startLevel(state.level);
+          }
+        }
+        return;
+      }
+
+      // Botón Sonido
+      if (Math.hypot(pos.x - mute.x, pos.y - mute.y) <= mute.r + 6) {
+        sound.muted = !sound.muted;
+        if (!sound.muted) sound.playSelect();
+        return;
+      }
+
+      if (state.status !== 'playing') return;
+
+      // Detectar toque en la cuadrícula de bobinas
+      const { gridX, gridY, gridW, gridH, cellSize } = state.layout;
+      if (pos.x >= gridX && pos.x <= gridX + gridW && pos.y >= gridY && pos.y <= gridY + gridH) {
+        const c = Math.floor((pos.x - gridX) / cellSize);
+        const r = Math.floor((pos.y - gridY) / cellSize);
+        if (r >= 0 && r < state.rows && c >= 0 && c < state.cols) {
+          handleSpoolClick(r, c);
+        }
+      }
+    }
+
+    canvas.addEventListener('mousedown', handleCanvasTap);
+    canvas.addEventListener('touchstart', handleCanvasTap, { passive: false });
+
+    document.getElementById('nextLevelBtn').addEventListener('click', () => {
+      sound.playSelect();
+      startLevel(state.level + 1);
+    });
+
+    document.getElementById('loseActionBtn').addEventListener('click', (e) => {
+      const mode = e.currentTarget.dataset.mode;
+      sound.playSelect();
+
+      if (mode === 'retry') {
+        startLevel(state.level);
+      } else if (mode === 'buy') {
+        if (state.coins >= REFILL_COST) {
+          state.coins -= REFILL_COST;
+          state.lives = MAX_LIVES;
+          saveProgress();
+          startLevel(state.level);
+        }
+      } else {
+        resetEntireGame();
+      }
+    });
+
+    // ==========================================
+    // 9. REDIMENSIONADO RESPONSIVO Y ARRANQUE
+    // ==========================================
+    function resizeCanvas() {
+      const wrapper = document.getElementById('gameWrapper');
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      state.uiButtons.restart = { x: 34, y: 34, r: 20 };
+      state.uiButtons.mute = { x: w - 34, y: 34, r: 20 };
+
+      const machineW = Math.min(w * 0.44, 185);
+      const machineH = h * 0.26;
+      const machineX = (w - machineW) / 2;
+      const colW = machineW / FABRIC_COLS;
+      const blockH = Math.max(22, machineH / 6.2);
+
+      const slotGap = 6;
+      const totalSlotsW = Math.min(w - 24, 380);
+      const slotSize = (totalSlotsW - slotGap * (SLOT_COUNT - 1)) / SLOT_COUNT;
+      const slotsStartX = (w - totalSlotsW) / 2;
+      const slotY = h * 0.46;
+      const slotPositions = [];
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        slotPositions.push({
+          x: slotsStartX + i * (slotSize + slotGap) + slotSize / 2
+        });
+      }
+
+      const gridTopY = h * 0.56;
+      const availGridH = h - gridTopY - 24;
+      const availGridW = w - 40;
+      const cellSize = Math.min(availGridW / state.cols, availGridH / state.rows, 66);
+      const gridW = cellSize * state.cols;
+      const gridH = cellSize * state.rows;
+      const gridX = (w - gridW) / 2;
+      const gridY = gridTopY + Math.max(0, (availGridH - gridH) / 2);
+
+      state.layout = {
+        machineX,
+        machineY: 0,
+        machineW,
+        machineH,
+        colW,
+        blockH,
+        slotPositions,
+        slotY,
+        slotSize,
+        gridX,
+        gridY,
+        gridW,
+        gridH,
+        cellSize
+      };
+    }
+
+    let lastTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      startLevel(state.level);
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
