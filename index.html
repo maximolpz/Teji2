@@ -230,6 +230,89 @@
       display: block;
       filter: drop-shadow(0 6px 10px rgba(38, 44, 82, 0.25));
     }
+
+    /* Barra inferior de Power-Ups y modo de selección de objetivo */
+    .powerups-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 12;
+      pointer-events: auto;
+    }
+
+    .powerup-btn {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      background: linear-gradient(180deg, #E3ECFF 0%, #B7C6F7 100%);
+      box-shadow: 0 5px 0 #5C6594, 0 8px 16px rgba(25, 30, 62, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 26px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .powerup-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #5C6594, 0 4px 10px rgba(25, 30, 62, 0.35);
+    }
+
+    .powerup-btn.armed {
+      border-color: #FBBF24;
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.55), 0 5px 0 #92400E;
+      transform: translateY(-4px) scale(1.06);
+    }
+
+    .powerup-count {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      border: 2px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .powerup-hint-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      background: rgba(38, 44, 82, 0.9);
+      color: #FEF08A;
+      border: 2px solid #FBBF24;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 13;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .powerup-hint-banner.visible {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -239,6 +322,24 @@
       <span>Teji2</span>
     </div>
     <canvas id="gameCanvas"></canvas>
+
+    <div id="powerupBanner" class="powerup-hint-banner">Toca una bobina en la cuadrícula</div>
+
+    <!-- Barra inferior de Power-Ups -->
+    <div id="powerupsBar" class="powerups-bar">
+      <button id="btnScissors" class="powerup-btn" title="Tijeras: elimina una bobina de la cuadrícula">
+        <span>✂️</span>
+        <span id="countScissors" class="powerup-count">1</span>
+      </button>
+      <button id="btnExtraSpool" class="powerup-btn" title="Bobina Extra: añade una bobina coincidente con un color del tejido">
+        <span>🧵</span>
+        <span id="countExtraSpool" class="powerup-count">1</span>
+      </button>
+      <button id="btnWand" class="powerup-btn" title="Varita: descongela, rompe cadenas y revela/libera una bobina">
+        <span>🪄</span>
+        <span id="countWand" class="powerup-count">1</span>
+      </button>
+    </div>
 
     <!-- Modal de Victoria -->
     <div id="winModal" class="modal-overlay">
@@ -294,7 +395,8 @@
     const BLOCKS_PER_SPOOL = 3; // Cada bloque equivale a 33.3%
     const MAX_LIVES = 5;
     const INITIAL_COINS = 300;
-    const REFILL_COST = 200;
+    const WIN_COINS_REWARD = 40;
+    const REFILL_COST = 900;
 
     // ==========================================
     // 2. SINTETIZADOR DE SONIDO (WEB AUDIO API)
@@ -370,6 +472,16 @@
           setTimeout(() => this.playTone(f, 'sawtooth', 0.24, 0.1), idx * 130);
         });
       }
+
+      playPowerup() {
+        this.playTone(620, 'sine', 0.12, 0.16, 980);
+        setTimeout(() => this.playTone(880, 'triangle', 0.18, 0.16, 1180), 80);
+      }
+
+      playUnlock() {
+        this.playTone(480, 'square', 0.1, 0.1, 720);
+        setTimeout(() => this.playTone(720, 'triangle', 0.18, 0.14, 960), 90);
+      }
     }
 
     const sound = new SoundEngine();
@@ -381,18 +493,27 @@
     const ctx = canvas.getContext('2d');
     const winModal = document.getElementById('winModal');
     const loseModal = document.getElementById('loseModal');
+    const powerupBanner = document.getElementById('powerupBanner');
 
     let state = {
       level: 1,
       bestLevel: 1,
       lives: MAX_LIVES,
       coins: INITIAL_COINS,
+      powerups: {
+        scissors: 1,
+        extraSpool: 1,
+        wand: 1
+      },
+      activePowerup: null, // null | 'scissors' | 'wand'
       status: 'playing', // 'playing' | 'won' | 'lost'
       rows: 3,
       cols: 5,
       columns: [[], [], [], []], // Cada elemento es stack; índice 0 = inferior expuesto
       slots: new Array(SLOT_COUNT).fill(null), // { color, count (0..3), displayFill, popAnim, activeThreads }
       grid: [],
+      chains: [], // { id, row, lockCol, startCol, endCol, color, unlocked }
+      linkedPairs: [], // { r1, c1, r2, c2 }
       flyingSpools: [], // Bobinas viajando de la cuadrícula a una ranura
       particles: [],
       floatingTexts: [],
@@ -411,11 +532,20 @@
       const savedBest = localStorage.getItem('teji2_best_level');
       const savedLives = localStorage.getItem('teji2_lives');
       const savedCoins = localStorage.getItem('teji2_coins');
+      const savedPowerups = localStorage.getItem('teji2_powerups');
       if (savedLevel) state.level = Math.max(1, parseInt(savedLevel, 10));
       if (savedBest) state.bestLevel = Math.max(state.level, parseInt(savedBest, 10));
       else state.bestLevel = state.level;
       if (savedLives !== null) state.lives = Math.max(0, Math.min(MAX_LIVES, parseInt(savedLives, 10)));
       if (savedCoins !== null) state.coins = Math.max(0, parseInt(savedCoins, 10));
+      if (savedPowerups) {
+        const parsedP = JSON.parse(savedPowerups);
+        state.powerups = {
+          scissors: Math.max(0, parseInt(parsedP.scissors ?? 1, 10)),
+          extraSpool: Math.max(0, parseInt(parsedP.extraSpool ?? 1, 10)),
+          wand: Math.max(0, parseInt(parsedP.wand ?? 1, 10))
+        };
+      }
     } catch (e) {}
 
     function saveProgress() {
@@ -427,7 +557,32 @@
         localStorage.setItem('teji2_best_level', String(state.bestLevel));
         localStorage.setItem('teji2_lives', String(state.lives));
         localStorage.setItem('teji2_coins', String(state.coins));
+        localStorage.setItem('teji2_powerups', JSON.stringify(state.powerups));
       } catch (e) {}
+    }
+
+    function syncPowerupUI() {
+      document.getElementById('countScissors').textContent = String(state.powerups.scissors);
+      document.getElementById('countExtraSpool').textContent = String(state.powerups.extraSpool);
+      document.getElementById('countWand').textContent = String(state.powerups.wand);
+
+      document.getElementById('btnScissors').classList.toggle('armed', state.activePowerup === 'scissors');
+      document.getElementById('btnWand').classList.toggle('armed', state.activePowerup === 'wand');
+
+      if (state.activePowerup === 'scissors') {
+        powerupBanner.textContent = '✂️ Toca una bobina libre para eliminarla';
+        powerupBanner.classList.add('visible');
+      } else if (state.activePowerup === 'wand') {
+        powerupBanner.textContent = '🪄 Toca cualquier bobina para liberar y revelar';
+        powerupBanner.classList.add('visible');
+      } else {
+        powerupBanner.classList.remove('visible');
+      }
+    }
+
+    function setActivePowerup(mode) {
+      state.activePowerup = state.activePowerup === mode ? null : mode;
+      syncPowerupUI();
     }
 
     function resetEntireGame() {
@@ -435,7 +590,10 @@
       state.level = 1;
       state.lives = MAX_LIVES;
       state.coins = INITIAL_COINS;
+      state.powerups = { scissors: 1, extraSpool: 1, wand: 1 };
+      state.activePowerup = null;
       saveProgress();
+      syncPowerupUI();
       startLevel(1);
     }
 
@@ -508,13 +666,89 @@
             hidden: isHidden,
             isFree: r === 0,
             revealAnim: isHidden ? 0 : 1,
-            shakeTimer: 0
+            shakeTimer: 0,
+            iceLayers: 0,
+            lockedByChainId: null,
+            linkId: null
           });
         }
         grid.push(rowArr);
       }
 
-      return { rows, cols, columns, grid };
+      const chains = [];
+      const linkedPairs = [];
+
+      // Obstáculos avanzados a partir del Nivel 2
+      if (levelNum >= 2 && cols >= 3) {
+        // 1. Cadena con candado y llave en una fila intermedia
+        const chainRow = Math.min(rows - 1, 1);
+        const lockCol = Math.floor(cols / 2);
+        const chainColor = chosenColors[0];
+        const chainId = 'chain_' + levelNum + '_' + chainRow;
+
+        // Colocar una llave visible en la fila siguiente o en otra celda libre
+        const keyRow = Math.min(rows - 1, chainRow + 1);
+        const keyCol = (lockCol + 1) % cols;
+        if (grid[keyRow] && grid[keyRow][keyCol]) {
+          grid[keyRow][keyCol].hidden = false;
+          grid[keyRow][keyCol].revealAnim = 1;
+          grid[keyRow][keyCol].hasKeyForChainId = chainId;
+        }
+
+        for (let c = 0; c < cols; c++) {
+          if (grid[chainRow][c]) {
+            grid[chainRow][c].lockedByChainId = chainId;
+            grid[chainRow][c].hidden = false;
+            grid[chainRow][c].revealAnim = 1;
+          }
+        }
+
+        chains.push({
+          id: chainId,
+          row: chainRow,
+          lockCol,
+          startCol: 0,
+          endCol: cols - 1,
+          color: chainColor,
+          unlocked: false
+        });
+      }
+
+      // 2. Bloques de hielo a partir del Nivel 3
+      if (levelNum >= 3) {
+        const iceCount = Math.min(4, 1 + Math.floor(levelNum / 2));
+        let placedIce = 0;
+        for (let r = rows - 1; r >= 0 && placedIce < iceCount; r--) {
+          for (let c = 0; c < cols && placedIce < iceCount; c++) {
+            const cell = grid[r][c];
+            if (cell && !cell.lockedByChainId && !cell.hasKeyForChainId) {
+              cell.iceLayers = levelNum >= 5 && placedIce === 0 ? 2 : 1;
+              placedIce++;
+            }
+          }
+        }
+      }
+
+      // 3. Bobinas unidas por correa/enlace a partir del Nivel 4
+      if (levelNum >= 4 && cols >= 2) {
+        const linkRow = Math.min(rows - 1, rows >= 4 ? 2 : 1);
+        const c1 = 0;
+        const c2 = 1;
+        const cellA = grid[linkRow][c1];
+        const cellB = grid[linkRow][c2];
+        if (cellA && cellB && !cellA.lockedByChainId && !cellB.lockedByChainId) {
+          const linkId = 'link_' + levelNum + '_' + linkRow;
+          cellA.linkId = linkId;
+          cellB.linkId = linkId;
+          cellA.hidden = false;
+          cellA.revealAnim = 1;
+          cellB.hidden = false;
+          cellB.revealAnim = 1;
+          linkedPairs.push({ id: linkId, r1: linkRow, c1, r2: linkRow, c2 });
+        }
+      }
+
+      return { rows, cols, columns, grid, chains, linkedPairs };
     }
 
     function startLevel(lvl) {
@@ -525,6 +759,7 @@
 
       state.level = lvl;
       state.status = 'playing';
+      state.activePowerup = null;
       state.slots = new Array(SLOT_COUNT).fill(null);
       state.flyingSpools = [];
       state.particles = [];
@@ -536,18 +771,96 @@
       state.cols = data.cols;
       state.columns = data.columns;
       state.grid = data.grid;
+      state.chains = data.chains;
+      state.linkedPairs = data.linkedPairs;
 
       winModal.classList.remove('active');
       loseModal.classList.remove('active');
 
+      syncPowerupUI();
       resizeCanvas();
       updateGridVisibilityAndReachability(false);
       saveProgress();
     }
 
     // ==========================================
-    // 4. LÓGICA DE PATHFINDING Y VISIBILIDAD
+    // 4. LÓGICA DE PATHFINDING, OBSTÁCULOS Y VISIBILIDAD
     // ==========================================
+    function isCellBlockedByObstacle(cell) {
+      if (!cell) return false;
+      if (cell.iceLayers && cell.iceLayers > 0) return true;
+      if (cell.lockedByChainId) return true;
+      if (cell.linkId) {
+        // Bobinas unidas requieren que ambas estén libres (o que la otra ya haya sido retirada)
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const other = state.grid[r][c];
+            if (other && other !== cell && other.linkId === cell.linkId) {
+              if (!hasClearPathToTop(r, c) || isCellBlockedByObstacleWithoutLink(other)) {
+                return true;
+              }
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function isCellBlockedByObstacleWithoutLink(cell) {
+      if (!cell) return false;
+      return (cell.iceLayers && cell.iceLayers > 0) || Boolean(cell.lockedByChainId);
+    }
+
+    function unlockChainById(chainId) {
+      const chain = state.chains.find(ch => ch.id === chainId);
+      if (!chain || chain.unlocked) return;
+      chain.unlocked = true;
+      sound.playUnlock();
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cell = state.grid[r][c];
+          if (cell && cell.lockedByChainId === chainId) {
+            cell.lockedByChainId = null;
+            if (state.layout && state.layout.cellSize) {
+              spawnParticles(
+                state.layout.gridX + (c + 0.5) * state.layout.cellSize,
+                state.layout.gridY + (r + 0.5) * state.layout.cellSize,
+                '#FBBF24',
+                10
+              );
+            }
+          }
+        }
+      }
+      addFloatingText('🔓 ¡Cadena rota!', state.layout.gridX + state.layout.gridW / 2, state.layout.gridY - 12, '#FDE047');
+    }
+
+    function crackAdjacentIceOnMove(movedR, movedC) {
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (const [dr, dc] of dirs) {
+        const nr = movedR + dr;
+        const nc = movedC + dc;
+        if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols) {
+          const adj = state.grid[nr][nc];
+          if (adj && adj.iceLayers > 0) {
+            adj.iceLayers -= 1;
+            if (state.layout && state.layout.cellSize) {
+              spawnParticles(
+                state.layout.gridX + (nc + 0.5) * state.layout.cellSize,
+                state.layout.gridY + (nr + 0.5) * state.layout.cellSize,
+                '#7DD3FC',
+                10
+              );
+            }
+            if (adj.iceLayers === 0) {
+              sound.playUnlock();
+            }
+          }
+        }
+      }
+    }
+
     function hasClearPathToTop(r, c) {
       if (r === 0) return true;
 
@@ -587,17 +900,18 @@
             const cell = state.grid[r][c];
             if (!cell) continue;
 
-            const reachable = hasClearPathToTop(r, c);
-            cell.isFree = reachable;
+            const pathFree = hasClearPathToTop(r, c);
+            const obstacleBlocked = isCellBlockedByObstacle(cell);
+            cell.isFree = pathFree && !obstacleBlocked;
 
             // Revela '?' cuando se libera la celda superior (r-1) o tiene camino despejado
             if (cell.hidden) {
               const frontCleared = r === 0 || state.grid[r - 1][c] === null;
-              if (frontCleared || reachable) {
+              if (frontCleared || pathFree) {
                 cell.hidden = false;
                 cell.revealAnim = playFx ? 0.05 : 1;
                 cell.shakeTimer = 0;
-                cell.isFree = hasClearPathToTop(r, c);
+                cell.isFree = hasClearPathToTop(r, c) && !isCellBlockedByObstacle(cell);
 
                 if (playFx && state.layout && state.layout.cellSize) {
                   sound.playReveal();
@@ -616,7 +930,7 @@
     }
 
     // ==========================================
-    // 5. MECÁNICA DE DESENREDADO Y RANURAS
+    // 5. MECÁNICA DE DESENREDADO, POWER-UPS Y RANURAS
     // ==========================================
     function getFirstEmptySlotIndex() {
       for (let i = 0; i < SLOT_COUNT; i++) {
@@ -628,15 +942,173 @@
       return -1;
     }
 
+    function sendCellToSlot(r, c, cell, targetSlot) {
+      const { gridX, gridY, cellSize, slotY, slotPositions } = state.layout;
+      const startX = gridX + (c + 0.5) * cellSize;
+      const startY = gridY + (r + 0.5) * cellSize;
+      const endX = slotPositions[targetSlot].x;
+      const endY = slotY;
+
+      // Si la bobina portaba llave, desbloquea la cadena correspondiente
+      if (cell.hasKeyForChainId) {
+        unlockChainById(cell.hasKeyForChainId);
+      }
+
+      // Rompe enlaces asociados si se retira la bobina
+      if (cell.linkId) {
+        const lid = cell.linkId;
+        state.linkedPairs = state.linkedPairs.filter(lp => lp.id !== lid);
+        for (let rr = 0; rr < state.rows; rr++) {
+          for (let cc = 0; cc < state.cols; cc++) {
+            if (state.grid[rr][cc] && state.grid[rr][cc].linkId === lid) {
+              state.grid[rr][cc].linkId = null;
+            }
+          }
+        }
+      }
+
+      state.grid[r][c] = null;
+      crackAdjacentIceOnMove(r, c);
+      sound.playSelect();
+
+      state.flyingSpools.push({
+        color: cell.color,
+        startX,
+        startY,
+        endX,
+        endY,
+        targetSlot,
+        t: 0
+      });
+
+      updateGridVisibilityAndReachability(true);
+    }
+
+    function applyTargetedPowerup(r, c) {
+      const mode = state.activePowerup;
+      const cell = state.grid[r][c];
+      if (!mode || !cell) return;
+
+      const { gridX, gridY, cellSize } = state.layout;
+      const cx = gridX + (c + 0.5) * cellSize;
+      const cy = gridY + (r + 0.5) * cellSize;
+
+      if (mode === 'scissors') {
+        if (state.powerups.scissors <= 0) return;
+        state.powerups.scissors -= 1;
+        state.activePowerup = null;
+        syncPowerupUI();
+        saveProgress();
+
+        if (cell.hasKeyForChainId) {
+          unlockChainById(cell.hasKeyForChainId);
+        }
+        state.grid[r][c] = null;
+        crackAdjacentIceOnMove(r, c);
+        sound.playPowerup();
+        spawnParticles(cx, cy, '#FB7185', 18);
+        addFloatingText('✂️ Cortada', cx, cy - 16, '#FECDD3');
+        updateGridVisibilityAndReachability(true);
+        return;
+      }
+
+      if (mode === 'wand') {
+        if (state.powerups.wand <= 0) return;
+        state.powerups.wand -= 1;
+        state.activePowerup = null;
+        syncPowerupUI();
+        saveProgress();
+
+        cell.hidden = false;
+        cell.revealAnim = 1;
+        cell.iceLayers = 0;
+        if (cell.lockedByChainId) {
+          unlockChainById(cell.lockedByChainId);
+          cell.lockedByChainId = null;
+        }
+        if (cell.linkId) {
+          const lid = cell.linkId;
+          state.linkedPairs = state.linkedPairs.filter(lp => lp.id !== lid);
+          for (let rr = 0; rr < state.rows; rr++) {
+            for (let cc = 0; cc < state.cols; cc++) {
+              if (state.grid[rr][cc] && state.grid[rr][cc].linkId === lid) {
+                state.grid[rr][cc].linkId = null;
+              }
+            }
+          }
+        }
+
+        sound.playPowerup();
+        spawnParticles(cx, cy, '#FDE047', 20);
+        addFloatingText('🪄 ¡Liberada!', cx, cy - 16, '#FEF08A');
+
+        const targetSlot = getFirstEmptySlotIndex();
+        if (targetSlot !== -1) {
+          sendCellToSlot(r, c, cell, targetSlot);
+        } else {
+          updateGridVisibilityAndReachability(true);
+        }
+      }
+    }
+
+    function useExtraSpoolPowerup() {
+      if (state.status !== 'playing' || state.powerups.extraSpool <= 0) return;
+      const targetSlot = getFirstEmptySlotIndex();
+      if (targetSlot === -1) {
+        sound.playBlocked();
+        return;
+      }
+
+      // Elegir un color expuesto actualmente en la parte inferior del tejido
+      const exposedColors = [];
+      for (let c = 0; c < FABRIC_COLS; c++) {
+        if (state.columns[c].length > 0) {
+          exposedColors.push(state.columns[c][0]);
+        }
+      }
+      const chosenColor = exposedColors.length > 0
+        ? exposedColors[Math.floor(Math.random() * exposedColors.length)]
+        : COLOR_KEYS[0];
+
+      state.powerups.extraSpool -= 1;
+      syncPowerupUI();
+      saveProgress();
+
+      const { slotPositions, slotY, slotSize } = state.layout;
+      const endX = slotPositions[targetSlot].x;
+      const endY = slotY;
+
+      sound.playPowerup();
+      spawnParticles(endX, endY, PALETTE[chosenColor].light, 16);
+      addFloatingText('🧵 +Bobina', endX, endY - 22, '#FEF08A');
+
+      state.flyingSpools.push({
+        color: chosenColor,
+        startX: endX,
+        startY: endY + 70,
+        endX,
+        endY,
+        targetSlot,
+        t: 0
+      });
+    }
+
     function handleSpoolClick(r, c) {
       if (state.status !== 'playing') return;
       const cell = state.grid[r][c];
       if (!cell) return;
 
-      const canMove = hasClearPathToTop(r, c);
+      if (state.activePowerup === 'scissors' || state.activePowerup === 'wand') {
+        applyTargetedPowerup(r, c);
+        return;
+      }
+
+      const pathFree = hasClearPathToTop(r, c);
+      const obstacleBlocked = isCellBlockedByObstacle(cell);
+      const canMove = pathFree && !obstacleBlocked;
       cell.isFree = canMove;
 
-      if (cell.hidden && canMove) {
+      if (cell.hidden && pathFree) {
         cell.hidden = false;
         cell.revealAnim = 1;
       }
@@ -654,30 +1126,14 @@
         return;
       }
 
-      const { gridX, gridY, cellSize, slotY, slotPositions } = state.layout;
-      const startX = gridX + (c + 0.5) * cellSize;
-      const startY = gridY + (r + 0.5) * cellSize;
-      const endX = slotPositions[targetSlot].x;
-      const endY = slotY;
-
-      state.grid[r][c] = null;
-      sound.playSelect();
-
-      state.flyingSpools.push({
-        color: cell.color,
-        startX,
-        startY,
-        endX,
-        endY,
-        targetSlot,
-        t: 0
-      });
-
-      updateGridVisibilityAndReachability(true);
+      sendCellToSlot(r, c, cell, targetSlot);
     }
 
     function openOutOfLivesModal() {
       state.status = 'lost';
+      state.activePowerup = null;
+      syncPowerupUI();
+
       const badge = document.getElementById('loseBadge');
       const title = document.getElementById('loseTitle');
       const subtitle = document.getElementById('loseSubtitle');
@@ -697,15 +1153,15 @@
         actionBtn.dataset.mode = 'retry';
       } else if (state.coins >= REFILL_COST) {
         badge.textContent = '¡Sin Vidas!';
-        title.textContent = 'Recargar Vidas';
-        subtitle.textContent = `Te has quedado sin vidas, pero puedes usar tus monedas para recargar ${MAX_LIVES} vidas y continuar en el Nivel ${state.level}.`;
-        actionBtn.textContent = `Comprar Vidas (${REFILL_COST} 🪙)`;
+        title.textContent = 'Recargar 5 Vidas';
+        subtitle.textContent = `Te has quedado sin vidas. El refill completo de las ${MAX_LIVES} vidas cuesta ${REFILL_COST} monedas y te permite seguir en el Nivel ${state.level}.`;
+        actionBtn.textContent = `Refill 5 Vidas (${REFILL_COST} 🪙)`;
         actionBtn.className = 'btn-primary btn-buy';
         actionBtn.dataset.mode = 'buy';
       } else {
         badge.textContent = `🏆 Récord: Nivel ${state.bestLevel}`;
         title.textContent = 'Sin Vidas ni Monedas';
-        subtitle.textContent = `Llegaste hasta el Nivel ${state.level}. Tu mejor marca histórica guardada es el Nivel ${state.bestLevel}. ¡Intenta superarla!`;
+        subtitle.textContent = `Necesitas ${REFILL_COST} monedas para el refill de 5 vidas. Llegaste al Nivel ${state.level} (Récord: Nivel ${state.bestLevel}).`;
         actionBtn.textContent = 'Reiniciar desde Nivel 1';
         actionBtn.className = 'btn-primary btn-lose';
         actionBtn.dataset.mode = 'reset';
@@ -870,11 +1326,14 @@
         const allFabricCleared = state.columns.every(col => col.length === 0);
         if (allFabricCleared && state.flyingSpools.length === 0 && !anyUnravelingActive) {
           state.status = 'won';
+          state.activePowerup = null;
+          syncPowerupUI();
+
           const isNewRecord = (state.level + 1) > state.bestLevel;
           if (state.level + 1 > state.bestLevel) {
             state.bestLevel = state.level + 1;
           }
-          const reward = 100 + state.level * 15;
+          const reward = WIN_COINS_REWARD;
           state.coins += reward;
           saveProgress();
           sound.playWin();
@@ -1416,6 +1875,36 @@
       ctx.restore();
 
       const radius = cellSize * 0.38;
+
+      // Dibujar correas/enlaces entre bobinas unidas
+      for (const lp of state.linkedPairs) {
+        const cA = state.grid[lp.r1]?.[lp.c1];
+        const cB = state.grid[lp.r2]?.[lp.c2];
+        if (cA && cB) {
+          const x1 = gridX + (lp.c1 + 0.5) * cellSize;
+          const y1 = gridY + (lp.r1 + 0.5) * cellSize;
+          const x2 = gridX + (lp.c2 + 0.5) * cellSize;
+          const y2 = gridY + (lp.r2 + 0.5) * cellSize;
+
+          ctx.save();
+          ctx.strokeStyle = '#78350F';
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       for (let r = 0; r < state.rows; r++) {
         for (let c = 0; c < state.cols; c++) {
           const cell = state.grid[r][c];
@@ -1423,7 +1912,88 @@
           const cx = gridX + (c + 0.5) * cellSize;
           const cy = gridY + (r + 0.5) * cellSize;
           drawTopDownSpool(cx, cy, radius, cell);
+
+          // Dibujar llave si esta bobina abre una cadena
+          if (cell.hasKeyForChainId) {
+            ctx.save();
+            ctx.font = `${Math.round(cellSize * 0.34)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔑', cx + radius * 0.45, cy - radius * 0.45);
+            ctx.restore();
+          }
+
+          // Dibujar bloque de hielo translúcido si tiene capas de hielo
+          if (cell.iceLayers > 0) {
+            ctx.save();
+            const iceSize = cellSize * 0.84;
+            ctx.fillStyle = cell.iceLayers > 1 ? 'rgba(125, 211, 252, 0.55)' : 'rgba(186, 230, 253, 0.42)';
+            ctx.strokeStyle = '#E0F2FE';
+            ctx.lineWidth = cell.iceLayers > 1 ? 3 : 2;
+            ctx.beginPath();
+            ctx.roundRect(cx - iceSize / 2, cy - iceSize / 2, iceSize, iceSize, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Reflejo diagonal de hielo
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - iceSize * 0.25, cy - iceSize * 0.25);
+            ctx.lineTo(cx + iceSize * 0.15, cy + iceSize * 0.15);
+            ctx.stroke();
+
+            if (cell.iceLayers > 1) {
+              drawOutlinedText('2', cx + iceSize * 0.32, cy - iceSize * 0.32, 13, '#FFFFFF', '#0369A1', 3);
+            }
+            ctx.restore();
+          }
         }
+      }
+
+      // Dibujar cadenas con candado sobre filas bloqueadas
+      for (const chain of state.chains) {
+        if (chain.unlocked) continue;
+        const cy = gridY + (chain.row + 0.5) * cellSize;
+        const startX = gridX + 6;
+        const endX = gridX + gridW - 6;
+        const lockX = gridX + (chain.lockCol + 0.5) * cellSize;
+
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(startX, cy);
+        ctx.lineTo(endX, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        ctx.moveTo(startX, cy);
+        ctx.lineTo(endX, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Candado central
+        ctx.fillStyle = '#FBBF24';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(lockX - 13, cy - 11, 26, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lockX, cy - 11, 8, Math.PI, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#451A03';
+        ctx.beginPath();
+        ctx.arc(lockX, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
@@ -1554,6 +2124,31 @@
     canvas.addEventListener('mousedown', handleCanvasTap);
     canvas.addEventListener('touchstart', handleCanvasTap, { passive: false });
 
+    document.getElementById('btnScissors').addEventListener('click', () => {
+      sound.init();
+      if (state.status !== 'playing' || state.powerups.scissors <= 0) {
+        sound.playBlocked();
+        return;
+      }
+      sound.playSelect();
+      setActivePowerup('scissors');
+    });
+
+    document.getElementById('btnExtraSpool').addEventListener('click', () => {
+      sound.init();
+      useExtraSpoolPowerup();
+    });
+
+    document.getElementById('btnWand').addEventListener('click', () => {
+      sound.init();
+      if (state.status !== 'playing' || state.powerups.wand <= 0) {
+        sound.playBlocked();
+        return;
+      }
+      sound.playSelect();
+      setActivePowerup('wand');
+    });
+
     document.getElementById('nextLevelBtn').addEventListener('click', () => {
       sound.playSelect();
       startLevel(state.level + 1);
@@ -1596,7 +2191,7 @@
       state.uiButtons.mute = { x: w - 34, y: 34, r: 20 };
 
       const machineW = Math.min(w * 0.44, 185);
-      const machineH = h * 0.26;
+      const machineH = h * 0.25;
       const machineX = (w - machineW) / 2;
       const colW = machineW / FABRIC_COLS;
       const blockH = Math.max(22, machineH / 6.2);
@@ -1605,7 +2200,7 @@
       const totalSlotsW = Math.min(w - 24, 380);
       const slotSize = (totalSlotsW - slotGap * (SLOT_COUNT - 1)) / SLOT_COUNT;
       const slotsStartX = (w - totalSlotsW) / 2;
-      const slotY = h * 0.46;
+      const slotY = h * 0.44;
       const slotPositions = [];
       for (let i = 0; i < SLOT_COUNT; i++) {
         slotPositions.push({
@@ -1613,10 +2208,10 @@
         });
       }
 
-      const gridTopY = h * 0.56;
-      const availGridH = h - gridTopY - 24;
+      const gridTopY = h * 0.53;
+      const availGridH = h - gridTopY - 82;
       const availGridW = w - 40;
-      const cellSize = Math.min(availGridW / state.cols, availGridH / state.rows, 66);
+      const cellSize = Math.min(availGridW / state.cols, availGridH / state.rows, 64);
       const gridW = cellSize * state.cols;
       const gridH = cellSize * state.rows;
       const gridX = (w - gridW) / 2;
@@ -1654,6 +2249,7 @@
     window.addEventListener('resize', resizeCanvas);
 
     window.onload = function () {
+      syncPowerupUI();
       startLevel(state.level);
       resizeCanvas();
       requestAnimationFrame(gameLoop);
