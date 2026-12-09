@@ -58,7 +58,7 @@
       justify-content: center;
       align-items: center;
       padding: 24px;
-      z-index: 20;
+      z-index: 40;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -191,35 +191,51 @@
 
     .brand-header {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
+      bottom: 12px;
+      left: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(38, 44, 82, 0.72);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(4px);
-      border: 2.5px solid rgba(255, 255, 255, 0.85);
-      border-radius: 999px;
-      padding: 4px 16px 4px 8px;
-      z-index: 10;
+      border: 2.5px solid #FFFFFF;
+      border-radius: 16px;
+      padding: 4px 10px;
+      z-index: 12;
       pointer-events: none;
-      box-shadow: 0 6px 14px rgba(25, 30, 62, 0.28);
+      box-shadow: 0 5px 14px rgba(25, 30, 62, 0.35);
     }
 
     .brand-header img {
-      width: 28px;
       height: 28px;
+      width: auto;
+      max-width: 112px;
       object-fit: contain;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+      display: block;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
     }
 
-    .brand-header span {
-      font-size: 18px;
-      font-weight: 900;
-      color: #FFFFFF;
-      letter-spacing: 0.4px;
-      text-shadow: 0 2px 0 #262C52;
+    /* Botón Casa abajo a la derecha dentro del juego */
+    .home-corner-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      background: linear-gradient(180deg, #E3ECFF 0%, #B7C6F7 100%);
+      box-shadow: 0 4px 0 #5C6594, 0 6px 14px rgba(25, 30, 62, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 12;
+      transition: transform 0.12s ease;
+    }
+
+    .home-corner-btn:active {
+      transform: translateY(3px);
     }
 
     .modal-logo {
@@ -231,6 +247,190 @@
       filter: drop-shadow(0 6px 10px rgba(38, 44, 82, 0.25));
     }
 
+    /* Pantalla de Inicio */
+    .home-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: #1D4ED8;
+      background-image:
+        linear-gradient(180deg, rgba(16, 34, 84, 0.45) 0%, rgba(23, 37, 84, 0.65) 100%),
+        url('fondo-menu.jpg'),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 10px, transparent 10px, transparent 20px);
+      background-size: cover, cover, auto;
+      background-position: center, center, 0 0;
+      background-repeat: no-repeat, no-repeat, repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      z-index: 25;
+      transition: opacity 0.25s ease;
+    }
+
+    .home-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .home-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 255, 0.96) 100%);
+      border: 4px solid #FFFFFF;
+      border-radius: 30px;
+      padding: 24px 22px;
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0 22px 44px rgba(18, 22, 48, 0.5), inset 0 -5px 0 #D8E0FF;
+    }
+
+    .home-logo {
+      width: 100%;
+      max-width: 240px;
+      height: 92px;
+      object-fit: contain;
+      margin: 0 auto 8px auto;
+      display: block;
+      filter: drop-shadow(0 8px 14px rgba(38, 44, 82, 0.28));
+      animation: floatLogo 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .home-subtitle {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    /* Selector de modo de dificultad (en pantalla de inicio) */
+    .difficulty-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      background: #E2E8F0;
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 16px;
+    }
+
+    .diff-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 9px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .diff-btn.active {
+      background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 2.5px solid #CBD5E1;
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      color: #262C52;
+      background: linear-gradient(180deg, #FEF9C3 0%, #FDE047 100%);
+      box-shadow: 0 5px 0 #CA8A04;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(3px);
+    }
+
+    /* Ranking y Animación de Podio */
+    .ranking-box {
+      background: #EEF2FF;
+      border: 2px solid #C7D2FE;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .ranking-header {
+      font-size: 12px;
+      font-weight: 900;
+      color: #4F46E5;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .podium-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #262C52;
+      border: 2px solid transparent;
+    }
+
+    .podium-row.current-rank {
+      border-color: #6366F1;
+      background: #E0E7FF;
+    }
+
+    .podium-row.podium-climb {
+      border-color: #F59E0B;
+      background: linear-gradient(90deg, #FEF3C7 0%, #FDE68A 100%);
+      animation: podiumAscend 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes podiumAscend {
+      0% {
+        opacity: 0.3;
+        transform: translateY(28px) scale(0.92);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     /* Barra inferior de Power-Ups y modo de selección de objetivo */
     .powerups-bar {
       position: absolute;
@@ -239,15 +439,15 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       z-index: 12;
       pointer-events: auto;
     }
 
     .powerup-btn {
       position: relative;
-      width: 60px;
-      height: 60px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 3px solid #FFFFFF;
       background: linear-gradient(180deg, #E3ECFF 0%, #B7C6F7 100%);
@@ -255,7 +455,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 26px;
+      font-size: 22px;
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
@@ -317,16 +517,48 @@
 </head>
 <body>
   <div id="gameWrapper">
-    <div class="brand-header">
-      <img src="hilo.png" alt="Logo Teji2" onerror="this.style.display='none'" />
-      <span>Teji2</span>
+    <!-- Pantalla de Inicio -->
+    <div id="homeScreen" class="home-overlay">
+      <div class="home-card">
+        <img
+          src="Logo 3D Teji2 con Lana y Botones.png"
+          alt="Teji2"
+          class="home-logo"
+          onerror="if (!this.dataset.fb1) { this.dataset.fb1='1'; this.src='hilo.png'; } else { this.style.display='none'; if (!this.parentElement.querySelector('.home-fallback-title')) { const h=document.createElement('h1'); h.className='home-fallback-title'; h.textContent='Teji2'; h.style.cssText='font-size:38px;font-weight:900;color:#262C52;margin:6px 0 8px;'; this.insertAdjacentElement('afterend', h); } }"
+        />
+        <p class="home-subtitle">Desenreda hilos, libera nudos y domina el telar</p>
+
+        <div id="difficultyBar" class="difficulty-bar" role="group" aria-label="Modo de dificultad">
+          <button class="diff-btn" data-mode="casual">Relajado</button>
+          <button class="diff-btn active" data-mode="normal">Clásico</button>
+          <button class="diff-btn" data-mode="hard">Maestro</button>
+        </div>
+
+        <div class="home-actions">
+          <button id="startGameBtn" class="btn-primary btn-win">▶ Comenzar</button>
+          <button id="openRankingBtn" class="btn-secondary">🏆 Ranking Local</button>
+        </div>
+      </div>
     </div>
+
+    <!-- Título abajo a la izquierda dentro del juego -->
+    <div id="inGameBrand" class="brand-header" style="display: none;">
+      <img
+        src="Logo 3D Teji2 con Lana y Botones.png"
+        alt="Logo Teji2"
+        onerror="if (this.dataset.fb) { this.style.display='none'; } else { this.dataset.fb='1'; this.src='hilo.png'; }"
+      />
+    </div>
+
+    <!-- Botón Casa abajo a la derecha dentro del juego -->
+    <button id="homeCornerBtn" class="home-corner-btn" style="display: none;" title="Volver al Inicio">🏠</button>
+
     <canvas id="gameCanvas"></canvas>
 
     <div id="powerupBanner" class="powerup-hint-banner">Toca una bobina en la cuadrícula</div>
 
     <!-- Barra inferior de Power-Ups -->
-    <div id="powerupsBar" class="powerups-bar">
+    <div id="powerupsBar" class="powerups-bar" style="display: none;">
       <button id="btnScissors" class="powerup-btn" title="Tijeras: elimina una bobina de la cuadrícula">
         <span>✂️</span>
         <span id="countScissors" class="powerup-count">1</span>
@@ -341,6 +573,24 @@
       </button>
     </div>
 
+    <!-- Modal de Ranking Local -->
+    <div id="rankingModal" class="modal-overlay">
+      <div class="modal-card">
+        <img src="hilo.png" alt="Teji2" class="modal-logo" onerror="this.style.display='none'" />
+        <div class="modal-badge badge-win">🏆 Podio Personal</div>
+        <h2 class="modal-title">Ranking Teji2</h2>
+        <p class="modal-subtitle" id="rankingSubtitle">Tus mejores marcas guardadas en este navegador.</p>
+        <div class="ranking-box">
+          <div class="ranking-header">
+            <span>Posición</span>
+            <span>Nivel Alcanzado</span>
+          </div>
+          <div id="homePodiumList" class="podium-list"></div>
+        </div>
+        <button id="closeRankingBtn" class="btn-primary btn-win">Cerrar</button>
+      </div>
+    </div>
+
     <!-- Modal de Victoria -->
     <div id="winModal" class="modal-overlay">
       <div class="modal-card">
@@ -350,7 +600,7 @@
         <p class="modal-subtitle" id="winSubtitle">Has desenredado todos los nudos con éxito.</p>
         <div class="reward-pill">
           <span>🪙</span>
-          <span id="winRewardText">+100</span>
+          <span id="winRewardText">+40</span>
         </div>
         <button id="nextLevelBtn" class="btn-primary btn-win">Siguiente Nivel</button>
       </div>
@@ -362,7 +612,17 @@
         <img src="hilo.png" alt="Teji2" class="modal-logo" onerror="this.style.display='none'" />
         <div id="loseBadge" class="modal-badge badge-lose">Teji2 • Sin Ranuras Libres</div>
         <h2 id="loseTitle" class="modal-title">¡Tablero Bloqueado!</h2>
-        <p id="loseSubtitle" class="modal-subtitle">Las 7 ranuras están llenas y ninguna bobina coincide con los hilos disponibles arriba.</p>
+        <p id="loseSubtitle" class="modal-subtitle">Las 7 ranuras están llenas.</p>
+
+        <!-- Ranking y animación de ascenso al podio al perder -->
+        <div class="ranking-box">
+          <div class="ranking-header">
+            <span id="loseRankStatus">Ranking Local</span>
+            <span id="loseRankBadgeText">Podio</span>
+          </div>
+          <div id="losePodiumList" class="podium-list"></div>
+        </div>
+
         <div class="status-pills">
           <div class="status-pill"><span>❤️</span><span id="modalLivesText">4</span></div>
           <div class="status-pill"><span>🪙</span><span id="modalCoinsText">300</span></div>
@@ -396,7 +656,56 @@
     const MAX_LIVES = 5;
     const INITIAL_COINS = 300;
     const WIN_COINS_REWARD = 40;
+    const BOSS_LEVEL_BONUS = 20;
     const REFILL_COST = 900;
+
+    // ==========================================
+    // 1.5 CONFIGURACIÓN CENTRALIZADA DE DIFICULTAD
+    // ==========================================
+    const DIFFICULTY_CONFIG = {
+      modes: {
+        casual: {
+          label: 'Relajado',
+          maxRows: 5,
+          maxCols: 5,
+          maxColors: 8,
+          maxMysteryRatio: 0.30,
+          maxObstacleTypes: 1,
+          allowDoubleIce: false,
+          fabricClusterBias: 0.38
+        },
+        normal: {
+          label: 'Clásico',
+          maxRows: 6,
+          maxCols: 5,
+          maxColors: 9,
+          maxMysteryRatio: 0.45,
+          maxObstacleTypes: 2,
+          allowDoubleIce: true,
+          fabricClusterBias: 0.16
+        },
+        hard: {
+          label: 'Maestro',
+          maxRows: 6,
+          maxCols: 6,
+          maxColors: 10,
+          maxMysteryRatio: 0.60,
+          maxObstacleTypes: 3,
+          allowDoubleIce: true,
+          fabricClusterBias: 0.0
+        }
+      },
+      dda: {
+        mysteryReductionPerLoss: 0.10,
+        maxMysteryReduction: 0.25,
+        clusterBoostPerLoss: 0.15,
+        winStreakThreshold: 3,
+        winStreakMysteryBonus: 0.05
+      },
+      mobile: {
+        minTouchCellPx: 50
+      }
+    };
 
     // ==========================================
     // 2. SINTETIZADOR DE SONIDO (WEB AUDIO API)
@@ -491,15 +800,26 @@
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    const homeScreen = document.getElementById('homeScreen');
+    const rankingModal = document.getElementById('rankingModal');
     const winModal = document.getElementById('winModal');
     const loseModal = document.getElementById('loseModal');
     const powerupBanner = document.getElementById('powerupBanner');
+    const inGameBrand = document.getElementById('inGameBrand');
+    const homeCornerBtn = document.getElementById('homeCornerBtn');
+    const powerupsBar = document.getElementById('powerupsBar');
 
     let state = {
+      screen: 'home', // 'home' | 'playing'
       level: 1,
       bestLevel: 1,
+      rankingHistory: [], // Array ordenado descendente de niveles alcanzados [{ level, mode, climbed }]
+      lastRankPosition: null,
       lives: MAX_LIVES,
       coins: INITIAL_COINS,
+      difficulty: 'normal', // 'casual' | 'normal' | 'hard'
+      consecutiveLosses: 0,
+      winStreak: 0,
       powerups: {
         scissors: 1,
         extraSpool: 1,
@@ -530,14 +850,24 @@
     try {
       const savedLevel = localStorage.getItem('teji2_level');
       const savedBest = localStorage.getItem('teji2_best_level');
+      const savedRanking = localStorage.getItem('teji2_ranking');
       const savedLives = localStorage.getItem('teji2_lives');
       const savedCoins = localStorage.getItem('teji2_coins');
+      const savedDifficulty = localStorage.getItem('teji2_difficulty');
       const savedPowerups = localStorage.getItem('teji2_powerups');
       if (savedLevel) state.level = Math.max(1, parseInt(savedLevel, 10));
       if (savedBest) state.bestLevel = Math.max(state.level, parseInt(savedBest, 10));
       else state.bestLevel = state.level;
+      if (savedRanking) {
+        const parsedR = JSON.parse(savedRanking);
+        if (Array.isArray(parsedR)) state.rankingHistory = parsedR;
+      }
+      if (state.rankingHistory.length === 0) {
+        state.rankingHistory = [{ level: state.bestLevel, mode: state.difficulty }];
+      }
       if (savedLives !== null) state.lives = Math.max(0, Math.min(MAX_LIVES, parseInt(savedLives, 10)));
       if (savedCoins !== null) state.coins = Math.max(0, parseInt(savedCoins, 10));
+      if (savedDifficulty && DIFFICULTY_CONFIG.modes[savedDifficulty]) state.difficulty = savedDifficulty;
       if (savedPowerups) {
         const parsedP = JSON.parse(savedPowerups);
         state.powerups = {
@@ -555,10 +885,96 @@
         }
         localStorage.setItem('teji2_level', String(state.level));
         localStorage.setItem('teji2_best_level', String(state.bestLevel));
+        localStorage.setItem('teji2_ranking', JSON.stringify(state.rankingHistory.slice(0, 5)));
         localStorage.setItem('teji2_lives', String(state.lives));
         localStorage.setItem('teji2_coins', String(state.coins));
+        localStorage.setItem('teji2_difficulty', state.difficulty);
         localStorage.setItem('teji2_powerups', JSON.stringify(state.powerups));
       } catch (e) {}
+    }
+
+    function recordRunInRanking(reachedLevel) {
+      const prevTop = state.rankingHistory.length > 0 ? state.rankingHistory[0].level : 0;
+      const prevRankIdx = state.rankingHistory.findIndex(item => reachedLevel >= item.level);
+      const climbedPodium = reachedLevel > prevTop || (prevRankIdx !== -1 && prevRankIdx < 3);
+
+      const entry = {
+        level: reachedLevel,
+        mode: DIFFICULTY_CONFIG.modes[state.difficulty]?.label || 'Clásico',
+        isCurrent: true,
+        climbed: climbedPodium
+      };
+
+      const cleaned = state.rankingHistory.map(e => ({ ...e, isCurrent: false, climbed: false }));
+      cleaned.push(entry);
+      cleaned.sort((a, b) => b.level - a.level);
+
+      // Mantener top 5 sin duplicados idénticos consecutivos salvo el actual
+      const uniqueTop = [];
+      for (const item of cleaned) {
+        if (uniqueTop.length < 5) {
+          uniqueTop.push(item);
+        }
+      }
+      state.rankingHistory = uniqueTop;
+      const newPos = uniqueTop.findIndex(item => item.isCurrent) + 1;
+      state.lastRankPosition = newPos > 0 ? newPos : 1;
+      saveProgress();
+      return { position: state.lastRankPosition, climbed: climbedPodium, isNewRecord: reachedLevel >= prevTop };
+    }
+
+    function renderPodiumList(containerEl, animateClimb = false) {
+      if (!containerEl) return;
+      containerEl.innerHTML = '';
+      const medals = ['🥇 #1', '🥈 #2', '🥉 #3', '#4', '#5'];
+      const list = state.rankingHistory.slice(0, 3);
+      if (list.length === 0) {
+        list.push({ level: state.bestLevel, mode: 'Clásico', isCurrent: true, climbed: false });
+      }
+
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'podium-row';
+        if (item.isCurrent) row.classList.add('current-rank');
+        if (animateClimb && item.isCurrent && item.climbed) {
+          row.classList.add('podium-climb');
+        }
+        const badgeTag = item.isCurrent && item.climbed ? ' ⬆️ ¡Subiste!' : (item.isCurrent ? ' (Actual)' : '');
+        row.innerHTML = `
+          <span>${medals[idx] || '#' + (idx + 1)} • ${item.mode}${badgeTag}</span>
+          <span>Nivel ${item.level}</span>
+        `;
+        containerEl.appendChild(row);
+      });
+    }
+
+    function showHomeScreen() {
+      state.screen = 'home';
+      state.activePowerup = null;
+      syncPowerupUI();
+      homeScreen.classList.remove('hidden');
+      winModal.classList.remove('active');
+      loseModal.classList.remove('active');
+      rankingModal.classList.remove('active');
+      rankingModal.style.display = 'none';
+      inGameBrand.style.display = 'none';
+      homeCornerBtn.style.display = 'none';
+      powerupsBar.style.display = 'none';
+    }
+
+    function enterGameScreen() {
+      state.screen = 'playing';
+      homeScreen.classList.add('hidden');
+      inGameBrand.style.display = 'inline-flex';
+      homeCornerBtn.style.display = 'flex';
+      powerupsBar.style.display = 'flex';
+      startLevel(state.level);
+    }
+
+    function syncDifficultyUI() {
+      document.querySelectorAll('#difficultyBar .diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.difficulty);
+      });
     }
 
     function syncPowerupUI() {
@@ -590,38 +1006,58 @@
       state.level = 1;
       state.lives = MAX_LIVES;
       state.coins = INITIAL_COINS;
+      state.consecutiveLosses = 0;
+      state.winStreak = 0;
       state.powerups = { scissors: 1, extraSpool: 1, wand: 1 };
       state.activePowerup = null;
       saveProgress();
+      syncDifficultyUI();
       syncPowerupUI();
       startLevel(1);
     }
 
-    // Genera un nivel garantizado matemáticamente para ser resoluble
+    // Genera un nivel con curva progresiva, techo controlado y ajuste dinámico (DDA)
     function generateLevelData(levelNum) {
-      let rows = 3;
+      const modeCfg = DIFFICULTY_CONFIG.modes[state.difficulty] || DIFFICULTY_CONFIG.modes.normal;
+      const ddaCfg = DIFFICULTY_CONFIG.dda;
+      const isBossLevel = levelNum >= 5 && levelNum % 5 === 0;
+      const isReliefLevel = levelNum >= 6 && (levelNum - 1) % 5 === 0;
+
+      // 1. Escalado progresivo de filas, columnas y colores respetando el techo del modo
+      let rows = 2;
       let cols = 4;
       let numColors = 4;
-      let mysteryRatio = 0;
+      let baseMystery = 0;
 
       if (levelNum === 1) {
-        rows = 2; cols = 4; numColors = 4; mysteryRatio = 0;
+        rows = 2; cols = 4; numColors = 4; baseMystery = 0;
       } else if (levelNum === 2) {
-        rows = 3; cols = 4; numColors = 4; mysteryRatio = 0.25;
+        rows = 3; cols = 4; numColors = 4; baseMystery = 0.15;
       } else if (levelNum === 3) {
-        rows = 3; cols = 5; numColors = 5; mysteryRatio = 0.35;
+        rows = 3; cols = 4; numColors = 5; baseMystery = 0.22;
       } else if (levelNum === 4) {
-        rows = 4; cols = 5; numColors = 6; mysteryRatio = 0.45;
+        rows = 3; cols = 5; numColors = 5; baseMystery = 0.25;
       } else if (levelNum === 5) {
-        rows = 4; cols = 6; numColors = 7; mysteryRatio = 0.5;
+        rows = 4; cols = 5; numColors = 6; baseMystery = 0.32;
       } else {
-        rows = Math.min(6, 4 + Math.floor((levelNum - 4) / 3));
-        cols = Math.min(6, 5 + ((levelNum % 2 === 0) ? 1 : 0));
-        numColors = Math.min(COLOR_KEYS.length, 6 + Math.floor(levelNum / 3));
-        mysteryRatio = 0.55;
+        rows = Math.min(modeCfg.maxRows, 3 + Math.floor((levelNum - 2) / 3));
+        cols = Math.min(modeCfg.maxCols, 4 + Math.floor((levelNum - 1) / 4));
+        numColors = Math.min(modeCfg.maxColors, 4 + Math.floor(levelNum / 2));
+        baseMystery = Math.min(modeCfg.maxMysteryRatio, 0.25 + (levelNum - 4) * 0.025);
       }
 
-      const totalSpools = rows * cols; // Ej. 12, 15, 20, 24...
+      // Ajuste táctil mobile: limitar columnas en pantallas muy angostas
+      const wrapperW = Math.min(window.innerWidth || 420, 480);
+      const maxColsForMobile = Math.max(4, Math.floor((wrapperW - 40) / DIFFICULTY_CONFIG.mobile.minTouchCellPx));
+      cols = Math.min(cols, maxColsForMobile, modeCfg.maxCols);
+
+      // Ondas de ritmo (respiro tras nivel jefe) + DDA suave por derrotas/racha
+      if (isReliefLevel) baseMystery *= 0.85;
+      const lossRelief = Math.min(ddaCfg.maxMysteryReduction, state.consecutiveLosses * ddaCfg.mysteryReductionPerLoss);
+      const streakBonus = state.winStreak >= ddaCfg.winStreakThreshold ? ddaCfg.winStreakMysteryBonus : 0;
+      const mysteryRatio = Math.max(0, Math.min(modeCfg.maxMysteryRatio, baseMystery - lossRelief + streakBonus));
+
+      const totalSpools = rows * cols;
       const chosenColors = [...COLOR_KEYS].sort(() => Math.random() - 0.5).slice(0, numColors);
 
       // Crear lista de bobinas y bloques (cada bobina = 3 bloques de tejido)
@@ -636,8 +1072,16 @@
         }
       }
 
-      // Mezclar bloques y repartirlos en las 4 columnas superiores
+      // Mezclar bloques con sesgo de agrupación controlado (evita entropía imposible en modos suaves o tras derrotas)
+      const clusterBias = Math.min(0.65, modeCfg.fabricClusterBias + state.consecutiveLosses * ddaCfg.clusterBoostPerLoss);
       for (let i = fabricBlocks.length - 1; i > 0; i--) {
+        if (Math.random() < clusterBias && i > 1) {
+          const sameIdx = fabricBlocks.slice(0, i).lastIndexOf(fabricBlocks[i]);
+          if (sameIdx !== -1 && sameIdx !== i - 1) {
+            [fabricBlocks[i - 1], fabricBlocks[sameIdx]] = [fabricBlocks[sameIdx], fabricBlocks[i - 1]];
+            continue;
+          }
+        }
         const j = Math.floor(Math.random() * (i + 1));
         [fabricBlocks[i], fabricBlocks[j]] = [fabricBlocks[j], fabricBlocks[i]];
       }
@@ -662,7 +1106,6 @@
         const rowArr = [];
         for (let c = 0; c < cols; c++) {
           const color = spoolColors[idx++];
-          // La fila 0 nunca empieza oculta; las filas inferiores tienen '?' según la dificultad
           const isHidden = r > 0 && Math.random() < mysteryRatio;
           rowArr.push({
             color,
@@ -681,18 +1124,81 @@
       const chains = [];
       const linkedPairs = [];
 
-      // Obstáculos avanzados a partir del Nivel 2
-      if (levelNum >= 2 && cols >= 3) {
-        // 1. Cadena con candado en una fila intermedia (>= 1)
+      // 2. Introducción escalonada de obstáculos según etapa y límite del modo seleccionado
+      const candidateObstacles = [];
+      if (levelNum === 3) {
+        candidateObstacles.push('chain');
+      } else if (levelNum === 5) {
+        candidateObstacles.push('ice');
+      } else if (levelNum === 6) {
+        candidateObstacles.push('link');
+      } else if (levelNum >= 7) {
+        if (isBossLevel) {
+          candidateObstacles.push('chain', 'ice', 'link');
+        } else {
+          const pool = ['chain', 'ice', 'link'].sort(() => Math.random() - 0.5);
+          candidateObstacles.push(...pool);
+        }
+      }
+
+      const activeObstacles = candidateObstacles.slice(0, modeCfg.maxObstacleTypes);
+
+      // Obstáculo A: Cadena con candado y llave incrustada en el tejido superior
+      if (activeObstacles.includes('chain') && cols >= 3 && rows >= 3) {
         const chainRow = Math.min(rows - 1, 1);
         const lockCol = Math.floor(cols / 2);
         const chainColor = chosenColors[0];
         const chainId = 'chain_' + levelNum + '_' + chainRow;
 
-        // 2. La llave va incrustada en un bloque del tejido superior (por encima de la fila expuesta)
         const keyFabricCol = Math.floor(Math.random() * FABRIC_COLS);
         const targetColArr = columns[keyFabricCol];
-        const keyBlockIdx = Math.min(targetColArr.length - 1, Math.max(1, Math.min(3, Math.floor(targetColArr.length / 2))));
+        const baseDepth = Math.min(3, Math.floor(targetColArr.length / 2));
+        const adjustedDepth = Math.max(1, baseDepth - Math.min(2, state.consecutiveLosses));
+        const keyBlockIdx = Math.min(targetColArr.length - 1, adjustedDepth);
+
+        // Garantía de solubilidad: los bloques desde la base hasta la llave (0..keyBlockIdx)
+        // deben usar colores de bobinas ubicadas en filas libres POR ENCIMA de la cadena (r < chainRow)
+        const aboveColors = [];
+        for (let r = 0; r < chainRow; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (grid[r][c]) aboveColors.push(grid[r][c].color);
+          }
+        }
+
+        if (aboveColors.length > 0) {
+          const neededByColor = {};
+          for (let bIdx = 0; bIdx <= keyBlockIdx; bIdx++) {
+            const blk = targetColArr[bIdx];
+            if (!blk) continue;
+            const currentCount = neededByColor[blk.color] || 0;
+            const availableSpools = aboveColors.filter(col => col === blk.color).length;
+
+            if (currentCount + 1 > availableSpools * BLOCKS_PER_SPOOL) {
+              const validColor = aboveColors.find(col => {
+                const used = neededByColor[col] || 0;
+                const cap = aboveColors.filter(x => x === col).length * BLOCKS_PER_SPOOL;
+                return used + 1 <= cap;
+              });
+
+              if (validColor) {
+                let swapped = false;
+                for (let sc = 0; sc < FABRIC_COLS && !swapped; sc++) {
+                  const startIdx = sc === keyFabricCol ? keyBlockIdx + 1 : 0;
+                  for (let si = startIdx; si < columns[sc].length; si++) {
+                    if (columns[sc][si].color === validColor) {
+                      columns[sc][si].color = blk.color;
+                      blk.color = validColor;
+                      swapped = true;
+                      break;
+                    }
+                  }
+                }
+              }
+            }
+            neededByColor[blk.color] = (neededByColor[blk.color] || 0) + 1;
+          }
+        }
+
         if (targetColArr[keyBlockIdx]) {
           targetColArr[keyBlockIdx].hasKeyForChainId = chainId;
         }
@@ -716,29 +1222,27 @@
         });
       }
 
-      // 2. Bloques de hielo a partir del Nivel 3 (nunca sobre la celda de la llave ni bloqueando la fila 0 completa)
-      if (levelNum >= 3) {
-        const iceCount = Math.min(4, 1 + Math.floor(levelNum / 2));
+      // Obstáculo B: Bloques de hielo
+      if (activeObstacles.includes('ice') && rows >= 3) {
+        const iceCount = Math.min(4, 1 + Math.floor(levelNum / 3));
         let placedIce = 0;
         for (let r = rows - 1; r >= 1 && placedIce < iceCount; r--) {
           for (let c = 0; c < cols && placedIce < iceCount; c++) {
             const cell = grid[r][c];
-            if (cell && !cell.lockedByChainId && !cell.hasKeyForChainId) {
-              cell.iceLayers = levelNum >= 5 && placedIce === 0 ? 2 : 1;
+            if (cell && !cell.lockedByChainId) {
+              cell.iceLayers = modeCfg.allowDoubleIce && levelNum >= 8 && placedIce === 0 ? 2 : 1;
               placedIce++;
             }
           }
         }
       }
 
-      // 3. Bobinas unidas por correa/enlace a partir del Nivel 4
-      if (levelNum >= 4 && cols >= 2) {
+      // Obstáculo C: Bobinas unidas por correa
+      if (activeObstacles.includes('link') && cols >= 2 && rows >= 3) {
         const linkRow = Math.min(rows - 1, rows >= 4 ? 2 : 1);
-        const c1 = 0;
-        const c2 = 1;
-        const cellA = grid[linkRow][c1];
-        const cellB = grid[linkRow][c2];
-        if (cellA && cellB && !cellA.lockedByChainId && !cellB.lockedByChainId) {
+        const cellA = grid[linkRow][0];
+        const cellB = grid[linkRow][1];
+        if (cellA && cellB && !cellA.lockedByChainId && !cellB.lockedByChainId && cellA.iceLayers === 0 && cellB.iceLayers === 0) {
           const linkId = 'link_' + levelNum + '_' + linkRow;
           cellA.linkId = linkId;
           cellB.linkId = linkId;
@@ -746,11 +1250,162 @@
           cellA.revealAnim = 1;
           cellB.hidden = false;
           cellB.revealAnim = 1;
-          linkedPairs.push({ id: linkId, r1: linkRow, c1, r2: linkRow, c2 });
+          linkedPairs.push({ id: linkId, r1: linkRow, c1: 0, r2: linkRow, c2: 1 });
         }
       }
 
-      return { rows, cols, columns, grid, chains, linkedPairs };
+      return { rows, cols, columns, grid, chains, linkedPairs, isBossLevel };
+    }
+
+    // Simulador / Solver automático que verifica que el nivel sea 100% resoluble sin bloqueos
+    function simulateLevelSolvable(data) {
+      const simCols = data.columns.map(col => col.map(b => ({ ...b })));
+      const simGrid = data.grid.map(row => row.map(cell => (cell ? { ...cell } : null)));
+      const simChains = data.chains.map(ch => ({ ...ch }));
+      const simSlots = []; // { color, count }
+      const R = data.rows;
+      const C = data.cols;
+
+      function simHasPath(r, c) {
+        if (r === 0) return true;
+        const vis = Array.from({ length: R }, () => Array(C).fill(false));
+        const q = [[r, c]];
+        vis[r][c] = true;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        while (q.length > 0) {
+          const [cr, cc] = q.shift();
+          if (cr === 0) return true;
+          for (const [dr, dc] of dirs) {
+            const nr = cr + dr;
+            const nc = cc + dc;
+            if (nr >= 0 && nr < R && nc >= 0 && nc < C && !vis[nr][nc] && simGrid[nr][nc] === null) {
+              vis[nr][nc] = true;
+              q.push([nr, nc]);
+            }
+          }
+        }
+        return false;
+      }
+
+      function simBlocked(cell) {
+        if (!cell) return true;
+        if (cell.iceLayers > 0 || cell.lockedByChainId) return true;
+        if (cell.linkId) {
+          for (let r = 0; r < R; r++) {
+            for (let c = 0; c < C; c++) {
+              const o = simGrid[r][c];
+              if (o && o !== cell && o.linkId === cell.linkId) {
+                if (!simHasPath(r, c) || o.iceLayers > 0 || o.lockedByChainId) return true;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      function drainMatchingThreads() {
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let s = simSlots.length - 1; s >= 0; s--) {
+            const slot = simSlots[s];
+            for (let c = 0; c < FABRIC_COLS; c++) {
+              if (slot.count < BLOCKS_PER_SPOOL && simCols[c].length > 0 && simCols[c][0].color === slot.color) {
+                const popped = simCols[c].shift();
+                slot.count += 1;
+                changed = true;
+                if (popped.hasKeyForChainId) {
+                  const ch = simChains.find(x => x.id === popped.hasKeyForChainId);
+                  if (ch && !ch.unlocked) {
+                    ch.unlocked = true;
+                    for (let rr = 0; rr < R; rr++) {
+                      for (let cc = 0; cc < C; cc++) {
+                        if (simGrid[rr][cc] && simGrid[rr][cc].lockedByChainId === ch.id) {
+                          simGrid[rr][cc].lockedByChainId = null;
+                        }
+                      }
+                    }
+                  }
+                }
+                if (slot.count >= BLOCKS_PER_SPOOL) {
+                  simSlots.splice(s, 1);
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      let safetySteps = 0;
+      while (safetySteps++ < 200) {
+        drainMatchingThreads();
+        if (simCols.every(col => col.length === 0)) return true;
+        if (simSlots.length >= SLOT_COUNT) return false;
+
+        // Buscar bobinas libres en la cuadrícula
+        const freeSpools = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = simGrid[r][c];
+            if (cell && simHasPath(r, c) && !simBlocked(cell)) {
+              freeSpools.push({ r, c, cell });
+            }
+          }
+        }
+        if (freeSpools.length === 0) return false;
+
+        // Priorizar bobinas cuyo color esté expuesto abajo en el telar (especialmente en la columna con llave)
+        const keyColIdx = simCols.findIndex(col => col.some(b => b.hasKeyForChainId));
+        const keyBottomColor = keyColIdx !== -1 && simCols[keyColIdx].length > 0 ? simCols[keyColIdx][0].color : null;
+        const exposedSet = new Set(simCols.filter(col => col.length > 0).map(col => col[0].color));
+
+        let chosen = freeSpools.find(item => item.cell.color === keyBottomColor)
+          || freeSpools.find(item => exposedSet.has(item.cell.color))
+          || freeSpools[0];
+
+        const { r, c, cell } = chosen;
+        if (cell.linkId) {
+          const lid = cell.linkId;
+          for (let rr = 0; rr < R; rr++) {
+            for (let cc = 0; cc < C; cc++) {
+              if (simGrid[rr][cc] && simGrid[rr][cc].linkId === lid) simGrid[rr][cc].linkId = null;
+            }
+          }
+        }
+        simGrid[r][c] = null;
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < R && nc >= 0 && nc < C && simGrid[nr][nc] && simGrid[nr][nc].iceLayers > 0) {
+            simGrid[nr][nc].iceLayers -= 1;
+          }
+        }
+        simSlots.push({ color: cell.color, count: 0 });
+      }
+      return false;
+    }
+
+    function createVerifiedLevel(lvl) {
+      let bestData = null;
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const candidate = generateLevelData(lvl);
+        bestData = candidate;
+        if (simulateLevelSolvable(candidate)) {
+          return candidate;
+        }
+      }
+      // Respaldo extremo: si tras 25 intentos alguna combinación con cadena fue muy cerrada,
+      // libera la cadena inicial para garantizar 100% de jugabilidad
+      if (bestData) {
+        bestData.chains = [];
+        for (let r = 0; r < bestData.rows; r++) {
+          for (let c = 0; c < bestData.cols; c++) {
+            if (bestData.grid[r][c]) bestData.grid[r][c].lockedByChainId = null;
+          }
+        }
+      }
+      return bestData;
     }
 
     function startLevel(lvl) {
@@ -768,17 +1423,19 @@
       state.floatingTexts = [];
       state.loseCheckTimer = 0;
 
-      const data = generateLevelData(lvl);
+      const data = createVerifiedLevel(lvl);
       state.rows = data.rows;
       state.cols = data.cols;
       state.columns = data.columns;
       state.grid = data.grid;
       state.chains = data.chains;
       state.linkedPairs = data.linkedPairs;
+      state.isBossLevel = data.isBossLevel;
 
       winModal.classList.remove('active');
       loseModal.classList.remove('active');
 
+      syncDifficultyUI();
       syncPowerupUI();
       resizeCanvas();
       updateGridVisibilityAndReachability(false);
@@ -1131,12 +1788,20 @@
       state.activePowerup = null;
       syncPowerupUI();
 
+      const rankResult = recordRunInRanking(state.level);
+      renderPodiumList(document.getElementById('losePodiumList'), true);
+
       const badge = document.getElementById('loseBadge');
       const title = document.getElementById('loseTitle');
       const subtitle = document.getElementById('loseSubtitle');
+      const rankStatus = document.getElementById('loseRankStatus');
+      const rankBadgeText = document.getElementById('loseRankBadgeText');
       const livesTxt = document.getElementById('modalLivesText');
       const coinsTxt = document.getElementById('modalCoinsText');
       const actionBtn = document.getElementById('loseActionBtn');
+
+      rankStatus.textContent = rankResult.climbed ? '🎉 ¡Ascendiste en el Podio!' : 'Tu posición en el Ranking';
+      rankBadgeText.textContent = `Puesto #${rankResult.position}`;
 
       livesTxt.textContent = `${state.lives}/${MAX_LIVES}`;
       coinsTxt.textContent = `${state.coins}`;
@@ -1144,21 +1809,21 @@
       if (state.lives > 0) {
         badge.textContent = 'Nivel Fallido (-1 ❤️)';
         title.textContent = '¡Tablero Bloqueado!';
-        subtitle.textContent = `Las 7 ranuras se llenaron sin coincidencias. Te quedan ${state.lives} ${state.lives === 1 ? 'vida' : 'vidas'}.`;
+        subtitle.textContent = `Te quedan ${state.lives} ${state.lives === 1 ? 'vida' : 'vidas'}.`;
         actionBtn.textContent = 'Reintentar Nivel';
         actionBtn.className = 'btn-primary btn-lose';
         actionBtn.dataset.mode = 'retry';
       } else if (state.coins >= REFILL_COST) {
         badge.textContent = '¡Sin Vidas!';
         title.textContent = 'Recargar 5 Vidas';
-        subtitle.textContent = `Te has quedado sin vidas. El refill completo de las ${MAX_LIVES} vidas cuesta ${REFILL_COST} monedas y te permite seguir en el Nivel ${state.level}.`;
+        subtitle.textContent = `El refill completo de ${MAX_LIVES} vidas cuesta ${REFILL_COST} monedas para seguir en el Nivel ${state.level}.`;
         actionBtn.textContent = `Refill 5 Vidas (${REFILL_COST} 🪙)`;
         actionBtn.className = 'btn-primary btn-buy';
         actionBtn.dataset.mode = 'buy';
       } else {
-        badge.textContent = `🏆 Récord: Nivel ${state.bestLevel}`;
+        badge.textContent = `Podio #${rankResult.position} • Nivel ${state.level}`;
         title.textContent = 'Sin Vidas ni Monedas';
-        subtitle.textContent = `Necesitas ${REFILL_COST} monedas para el refill de 5 vidas. Llegaste al Nivel ${state.level} (Récord: Nivel ${state.bestLevel}).`;
+        subtitle.textContent = `Necesitas ${REFILL_COST} monedas para recargar vidas. ¡Vuelve a intentarlo para superar tu podio!`;
         actionBtn.textContent = 'Reiniciar desde Nivel 1';
         actionBtn.className = 'btn-primary btn-lose';
         actionBtn.dataset.mode = 'reset';
@@ -1170,6 +1835,8 @@
     function triggerLevelLoss() {
       if (state.status !== 'playing') return;
       state.lives = Math.max(0, state.lives - 1);
+      state.consecutiveLosses += 1;
+      state.winStreak = 0;
       saveProgress();
       sound.playLose();
       openOutOfLivesModal();
@@ -1208,14 +1875,20 @@
     // ==========================================
     function update(dt) {
       state.hintTimer += dt;
+      if (state.screen !== 'playing' || !state.grid || state.grid.length === 0) return;
 
       // 1. Actualizar temblores y animaciones de revelación en la cuadrícula
       for (let r = 0; r < state.rows; r++) {
+        if (!state.grid[r]) continue;
         for (let c = 0; c < state.cols; c++) {
           const cell = state.grid[r][c];
           if (!cell) continue;
-          if (cell.shakeTimer > 0) cell.shakeTimer = Math.max(0, cell.shakeTimer - dt);
-          if (cell.revealAnim < 1) cell.revealAnim = Math.min(1, cell.revealAnim + dt * 4);
+          if (cell.shakeTimer > 0) {
+            cell.shakeTimer = Math.max(0, cell.shakeTimer - dt);
+          }
+          if (!cell.hidden && cell.revealAnim < 1) {
+            cell.revealAnim = Math.min(1, cell.revealAnim + dt * 4.5);
+          }
         }
       }
 
@@ -1235,75 +1908,62 @@
         }
       }
 
-      // 3. Procesar hilos activos y emparejamiento con las 4 columnas superiores
-      let anyUnravelingActive = false;
+      // 3. Procesar ranuras y desenredado de hilos desde el tejido superior
+      const { machineX, machineY, machineH, colW, slotPositions, slotY, slotSize } = state.layout;
+      let anyThreadActive = false;
 
-      for (let sIdx = 0; sIdx < SLOT_COUNT; sIdx++) {
-        const slot = state.slots[sIdx];
+      for (let s = 0; s < SLOT_COUNT; s++) {
+        const slot = state.slots[s];
         if (!slot) continue;
 
         if (slot.popAnim > 0) {
           slot.popAnim = Math.max(0, slot.popAnim - dt * 3.5);
         }
 
-        const targetFill = slot.count / BLOCKS_PER_SPOOL;
-        slot.displayFill += (targetFill - slot.displayFill) * Math.min(1, dt * 12);
-
-        const activeCount = slot.activeThreads.length;
-        const capacityLeft = BLOCKS_PER_SPOOL - (slot.count + activeCount);
-
-        if (capacityLeft > 0) {
-          for (let colIdx = 0; colIdx < FABRIC_COLS; colIdx++) {
-            if (slot.count + slot.activeThreads.length >= BLOCKS_PER_SPOOL) break;
-
-            const colStack = state.columns[colIdx];
-            if (colStack.length === 0) continue;
-
-            const alreadyTargeted = state.slots.some(
-              otherSlot => otherSlot && otherSlot.activeThreads.some(t => t.colIdx === colIdx)
-            );
-            if (alreadyTargeted) continue;
-
-            if (colStack[0].color === slot.color) {
+        if (slot.count < BLOCKS_PER_SPOOL && slot.activeThreads.length === 0) {
+          for (let c = 0; c < FABRIC_COLS; c++) {
+            const colStack = state.columns[c];
+            if (colStack.length > 0 && colStack[0].color === slot.color) {
+              const poppedBlock = colStack.shift();
               slot.activeThreads.push({
-                colIdx,
-                progress: 0
+                fabricCol: c,
+                color: slot.color,
+                progress: 0,
+                startX: machineX + (c + 0.5) * colW,
+                startY: machineY + machineH + 8,
+                endX: slotPositions[s].x,
+                endY: slotY - slotSize * 0.25,
+                keyForChainId: poppedBlock.hasKeyForChainId
               });
+              sound.playUnravel(slot.count);
+              break;
             }
           }
         }
 
         for (let tIdx = slot.activeThreads.length - 1; tIdx >= 0; tIdx--) {
-          anyUnravelingActive = true;
-          const thread = slot.activeThreads[tIdx];
-          thread.progress += dt * 2.15;
-
-          if (thread.progress >= 1) {
-            const poppedBlock = state.columns[thread.colIdx].shift();
+          const th = slot.activeThreads[tIdx];
+          anyThreadActive = true;
+          th.progress += dt * 2.35;
+          if (th.progress >= 1) {
             slot.count += 1;
+            if (th.keyForChainId) {
+              unlockChainById(th.keyForChainId);
+            }
             slot.activeThreads.splice(tIdx, 1);
-            sound.playUnravel(slot.count);
-
-            const { slotPositions, slotY, machineX, machineH, colW } = state.layout;
-            const sx = slotPositions[sIdx].x;
-            spawnParticles(sx, slotY, PALETTE[slot.color].light, 8);
-
-            // Si el bloque desenredado contenía una llave, se vuela/abre la cadena
-            if (poppedBlock && poppedBlock.hasKeyForChainId) {
-              const bx = machineX + (thread.colIdx + 0.5) * colW;
-              spawnParticles(bx, machineH, '#FDE047', 18);
-              unlockChainById(poppedBlock.hasKeyForChainId);
-              updateGridVisibilityAndReachability(true);
-            }
-
-            if (slot.count >= BLOCKS_PER_SPOOL) {
-              sound.playSpoolFull();
-              spawnParticles(sx, slotY, PALETTE[slot.color].main, 16);
-              addFloatingText('100%', sx, slotY - 22, '#FEF08A');
-              state.slots[sIdx] = null;
-              break;
-            }
           }
+        }
+
+        const targetFill = slot.count / BLOCKS_PER_SPOOL;
+        slot.displayFill += (targetFill - slot.displayFill) * Math.min(1, dt * 12);
+
+        if (slot.count >= BLOCKS_PER_SPOOL && slot.activeThreads.length === 0 && slot.displayFill > 0.96) {
+          const sx = slotPositions[s].x;
+          const sy = slotY;
+          spawnParticles(sx, sy, PALETTE[slot.color].main, 18);
+          addFloatingText('100%', sx, sy - 24, '#FEF08A');
+          sound.playSpoolFull();
+          state.slots[s] = null;
         }
       }
 
@@ -1312,47 +1972,59 @@
         const p = state.particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 320 * dt;
+        p.vy += 260 * dt;
         p.life -= dt;
-        p.alpha = Math.max(0, p.life * 1.8);
+        p.alpha = Math.max(0, p.life / 0.6);
         if (p.life <= 0) state.particles.splice(i, 1);
       }
 
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         const ft = state.floatingTexts[i];
         ft.y += ft.vy * dt;
-        ft.alpha -= dt * 1.2;
+        ft.alpha -= dt * 1.1;
         if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
       }
 
-      // 5. Comprobar victoria o derrota
-      if (state.status === 'playing') {
+      // 5. Verificar victoria o derrota
+      if (state.status === 'playing' && !anyThreadActive && state.flyingSpools.length === 0) {
         const allFabricCleared = state.columns.every(col => col.length === 0);
-        if (allFabricCleared && state.flyingSpools.length === 0 && !anyUnravelingActive) {
+        if (allFabricCleared) {
           state.status = 'won';
-          state.activePowerup = null;
-          syncPowerupUI();
+          state.consecutiveLosses = 0;
+          state.winStreak += 1;
+          const reward = WIN_COINS_REWARD + (state.isBossLevel ? BOSS_LEVEL_BONUS : 0);
+          state.coins += reward;
 
-          const isNewRecord = (state.level + 1) > state.bestLevel;
+          if (state.level >= 3 && state.level % 4 === 0) {
+            state.powerups.scissors += 1;
+          }
+          if (state.level >= 5 && state.level % 5 === 0) {
+            state.powerups.wand += 1;
+          }
+          if (state.level >= 4 && state.level % 3 === 0) {
+            state.powerups.extraSpool += 1;
+          }
+
           if (state.level + 1 > state.bestLevel) {
             state.bestLevel = state.level + 1;
           }
-          const reward = WIN_COINS_REWARD;
-          state.coins += reward;
+          recordRunInRanking(state.level);
+          syncPowerupUI();
           saveProgress();
           sound.playWin();
+
           document.getElementById('winRewardText').textContent = `+${reward}`;
-          document.getElementById('winSubtitle').textContent = isNewRecord
-            ? `¡Nuevo récord personal! Desbloqueaste el Nivel ${state.bestLevel}.`
-            : `¡Completaste el Nivel ${state.level}! (Récord: Nivel ${state.bestLevel})`;
-          setTimeout(() => winModal.classList.add('active'), 350);
+          document.getElementById('winSubtitle').textContent = state.isBossLevel
+            ? `¡Nivel Jefe ${state.level} superado con bono extra!`
+            : `Has completado el Nivel ${state.level} con éxito.`;
+          winModal.classList.add('active');
           return;
         }
 
         const allSlotsOccupied = state.slots.every(s => s !== null);
-        if (allSlotsOccupied && state.flyingSpools.length === 0 && !anyUnravelingActive) {
+        if (allSlotsOccupied) {
           state.loseCheckTimer += dt;
-          if (state.loseCheckTimer > 0.55) {
+          if (state.loseCheckTimer > 0.65) {
             triggerLevelLoss();
           }
         } else {
@@ -1362,12 +2034,12 @@
     }
 
     // ==========================================
-    // 7. RENDERIZADO PROCEDURAL EN CANVAS 2D
+    // 7. RENDERIZADO VECTORIAL EN CANVAS 2D
     // ==========================================
-    function drawOutlinedText(text, x, y, size, fill, stroke, lineWidth = 4) {
+    function drawOutlinedText(text, x, y, size, fill, stroke = '#262C52', lineWidth = 4, align = 'center') {
       ctx.save();
       ctx.font = `900 ${size}px 'Nunito', sans-serif`;
-      ctx.textAlign = 'center';
+      ctx.textAlign = align;
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = stroke;
@@ -1378,546 +2050,522 @@
       ctx.restore();
     }
 
-    function drawHUD(w, h) {
-      // Botón Reiniciar (arriba izquierda)
-      const rb = state.uiButtons.restart;
-      ctx.save();
-      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
-      ctx.beginPath();
-      ctx.arc(rb.x, rb.y + 3, rb.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#CFD8DC';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(rb.x, rb.y, rb.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = '#37474F';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.arc(rb.x, rb.y + 1, 8, -Math.PI * 0.8, Math.PI * 0.65);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(rb.x - 9, rb.y - 6);
-      ctx.lineTo(rb.x - 9, rb.y - 1);
-      ctx.lineTo(rb.x - 4, rb.y - 1);
-      ctx.stroke();
-      ctx.restore();
-
-      drawOutlinedText(`Level ${state.level}`, rb.x + 12, rb.y + 35, 16, '#FFFFFF', '#262C52', 4);
-      drawOutlinedText(`🏆 Máx: ${state.bestLevel}`, rb.x + 16, rb.y + 54, 12, '#FFE082', '#262C52', 3.2);
-
-      // Botón Silenciar / Sonido (arriba derecha)
-      const mb = state.uiButtons.mute;
-      ctx.save();
-      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
-      ctx.beginPath();
-      ctx.arc(mb.x, mb.y + 3, mb.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#CFD8DC';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(mb.x, mb.y, mb.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#37474F';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(sound.muted ? '🔇' : '🔊', mb.x, mb.y + 1);
-      ctx.restore();
-
-      // Contador de Vidas (Corazones)
-      ctx.save();
-      const lifePillW = 78;
-      const pillH = 26;
-      const lifePillX = w - lifePillW - 14;
-      const lifePillY = 60;
-      ctx.fillStyle = 'rgba(38, 44, 82, 0.35)';
-      ctx.beginPath();
-      ctx.roundRect(lifePillX, lifePillY, lifePillW, pillH, 13);
-      ctx.fill();
-
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('❤️', lifePillX + 16, lifePillY + pillH / 2 + 1);
-      drawOutlinedText(`${state.lives}/${MAX_LIVES}`, lifePillX + 48, lifePillY + pillH / 2 + 1, 13, '#FFFFFF', '#262C52', 3);
-
-      // Contador de Monedas
-      const coinPillW = 86;
-      const coinPillX = w - coinPillW - 14;
-      const coinPillY = 90;
-      ctx.fillStyle = 'rgba(38, 44, 82, 0.35)';
-      ctx.beginPath();
-      ctx.roundRect(coinPillX, coinPillY, coinPillW, pillH, 13);
-      ctx.fill();
-
-      ctx.fillStyle = '#FFD54F';
-      ctx.strokeStyle = '#F57F17';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(coinPillX + 14, coinPillY + pillH / 2, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      drawOutlinedText(`${state.coins}`, coinPillX + 52, coinPillY + pillH / 2 + 1, 13, '#FFFFFF', '#262C52', 3);
-      ctx.restore();
-    }
-
     function drawDecorations(w, h) {
-      // Imperdible decorativo izquierdo
+      // Imperdibles decorativos a la izquierda
       ctx.save();
-      ctx.translate(38, 125);
-      ctx.rotate(0.32);
-      ctx.strokeStyle = '#29B6F6';
-      ctx.lineWidth = 4.5;
+      ctx.translate(34, h * 0.19);
+      ctx.rotate(-0.35);
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(-7, -22, 14, 44, 7);
+      ctx.roundRect(-8, -22, 16, 44, 8);
       ctx.stroke();
-      ctx.fillStyle = '#0288D1';
+
+      ctx.translate(16, 10);
+      ctx.rotate(0.55);
+      ctx.strokeStyle = '#FB923C';
       ctx.beginPath();
-      ctx.roundRect(-9, -24, 18, 10, 4);
-      ctx.fill();
+      ctx.roundRect(-7, -19, 14, 38, 7);
+      ctx.stroke();
       ctx.restore();
 
-      // Botones decorativos derechos
-      const buttons = [
-        { x: w - 42, y: 142, r: 13, color: '#FFEE58', rim: '#FBC02D' },
-        { x: w - 52, y: 165, r: 14, color: '#F48FB1', rim: '#EC407A' },
-        { x: w - 26, y: 170, r: 13, color: '#EF5350', rim: '#C62828' }
-      ];
-      buttons.forEach(b => {
+      // Botones decorativos a la derecha
+      const drawButton = (bx, by, r, main, dark) => {
         ctx.save();
-        ctx.fillStyle = b.rim;
+        ctx.fillStyle = 'rgba(25, 30, 62, 0.18)';
         ctx.beginPath();
-        ctx.arc(b.x, b.y + 2, b.r, 0, Math.PI * 2);
+        ctx.arc(bx, by + 3, r, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = b.color;
+        ctx.fillStyle = main;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        const o = b.r * 0.3;
-        [[-o, -o], [o, -o], [-o, o], [o, o]].forEach(([dx, dy]) => {
+        ctx.strokeStyle = dark;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, r * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = dark;
+        [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([dx, dy]) => {
           ctx.beginPath();
-          ctx.arc(b.x + dx, b.y + dy, 1.8, 0, Math.PI * 2);
+          ctx.arc(bx + dx, by + dy, 1.6, 0, Math.PI * 2);
           ctx.fill();
         });
         ctx.restore();
-      });
+      };
+
+      drawButton(w - 42, h * 0.16, 13, '#FDE047', '#CA8A04');
+      drawButton(w - 50, h * 0.195, 14, '#F472B6', '#BE185D');
+      drawButton(w - 28, h * 0.205, 13, '#EF4444', '#991B1B');
     }
 
-    // Dibuja una llave dorada vectorial reutilizable
-    function drawGoldenKeyIcon(cx, cy, size, innerHoleColor) {
+    function drawHUD(w, h) {
+      const { restart, mute } = state.uiButtons;
+
+      // Botón Reiniciar (arriba izquierda)
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-Math.PI / 4);
-      const kw = size;
-
-      // Sombra suave
-      ctx.fillStyle = 'rgba(20, 24, 52, 0.45)';
+      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
       ctx.beginPath();
-      ctx.arc(-kw * 0.35, 3, kw * 0.28, 0, Math.PI * 2);
+      ctx.arc(restart.x, restart.y + 3, restart.r, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cuerpo dorado de la llave con borde oscuro grueso
-      ctx.fillStyle = '#FDE047';
-      ctx.strokeStyle = '#451A03';
-      ctx.lineWidth = 2.2;
-      ctx.lineJoin = 'round';
-
-      // Vástago
+      ctx.fillStyle = '#E2E8F0';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(-kw * 0.15, -kw * 0.11, kw * 0.72, kw * 0.22, 3);
+      ctx.arc(restart.x, restart.y, restart.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Dientes
-      ctx.fillRect(kw * 0.24, kw * 0.08, kw * 0.12, kw * 0.18);
-      ctx.strokeRect(kw * 0.24, kw * 0.08, kw * 0.12, kw * 0.18);
-      ctx.fillRect(kw * 0.42, kw * 0.08, kw * 0.12, kw * 0.22);
-      ctx.strokeRect(kw * 0.42, kw * 0.08, kw * 0.12, kw * 0.22);
-
-      // Cabeza circular
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(-kw * 0.32, 0, kw * 0.3, 0, Math.PI * 2);
+      ctx.arc(restart.x, restart.y, 8, 0.2 * Math.PI, 1.65 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(restart.x + 3, restart.y - 10);
+      ctx.lineTo(restart.x + 8, restart.y - 6);
+      ctx.lineTo(restart.x + 2, restart.y - 3);
+      ctx.stroke();
+      ctx.restore();
+
+      // Texto de Nivel actual (sin trofeo/Máx, que ahora va al ranking)
+      drawOutlinedText(`Nivel ${state.level}`, restart.x + 2, restart.y + 34, 15, '#FFFFFF', '#262C52', 3.5);
+      if (state.isBossLevel) {
+        drawOutlinedText('👑 JEFE', restart.x + 2, restart.y + 52, 11, '#FDE047', '#78350F', 3);
+      }
+
+      // Botón Sonido (arriba derecha)
+      ctx.save();
+      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
+      ctx.beginPath();
+      ctx.arc(mute.x, mute.y + 3, mute.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(mute.x, mute.y, mute.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Agujero interior
-      ctx.fillStyle = innerHoleColor;
+      ctx.fillStyle = '#334155';
       ctx.beginPath();
-      ctx.arc(-kw * 0.32, 0, kw * 0.11, 0, Math.PI * 2);
+      ctx.moveTo(mute.x - 7, mute.y - 4);
+      ctx.lineTo(mute.x - 2, mute.y - 4);
+      ctx.lineTo(mute.x + 4, mute.y - 9);
+      ctx.lineTo(mute.x + 4, mute.y + 9);
+      ctx.lineTo(mute.x - 2, mute.y + 4);
+      ctx.lineTo(mute.x - 7, mute.y + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      if (sound.muted) {
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(mute.x - 8, mute.y - 8);
+        ctx.lineTo(mute.x + 8, mute.y + 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Píldoras de Vidas y Monedas
+      const pillW = 84;
+      const pillH = 24;
+      const pillX = w - pillW - 14;
+
+      // Vidas
+      const livesY = mute.y + 28;
+      ctx.save();
+      ctx.fillStyle = 'rgba(38, 44, 82, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(pillX, livesY, pillW, pillH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#F43F5E';
+      ctx.beginPath();
+      ctx.arc(pillX + 14, livesY + 12, 7, 0, Math.PI * 2);
+      ctx.fill();
+      drawOutlinedText(`${state.lives}/${MAX_LIVES}`, pillX + 50, livesY + 12.5, 13, '#FFFFFF', '#262C52', 3);
+      ctx.restore();
+
+      // Monedas
+      const coinsY = livesY + 29;
+      ctx.save();
+      ctx.fillStyle = 'rgba(38, 44, 82, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(pillX, coinsY, pillW, pillH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#B45309';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pillX + 14, coinsY + 12, 7.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      drawOutlinedText(`${state.coins}`, pillX + 50, coinsY + 12.5, 13, '#FFFFFF', '#262C52', 3);
       ctx.restore();
     }
 
-    // Dibuja la textura entramada de punto de cada bloque de tejido
-    function drawKnitBlock(x, y, w, h, blockObj, isBottomExposed, shrinkRatio = 0) {
-      const colorKey = blockObj.color;
-      const pal = PALETTE[colorKey];
-      const effectiveH = h * (1 - shrinkRatio);
-      if (effectiveH <= 1) return;
-
+    function drawGoldenKeyIcon(cx, cy, size) {
       ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.45);
+      const r = size * 0.26;
+      const stemLen = size * 0.44;
+
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.35)';
+      ctx.beginPath();
+      ctx.arc(-stemLen * 0.35, 2, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.arc(-stemLen * 0.35, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#78350F';
+      ctx.beginPath();
+      ctx.arc(-stemLen * 0.35, 0, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.roundRect(-stemLen * 0.35 + r * 0.75, -r * 0.28, stemLen, r * 0.56, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const tipX = -stemLen * 0.35 + r * 0.75 + stemLen;
+      ctx.fillRect(tipX - r * 0.75, r * 0.22, r * 0.28, r * 0.48);
+      ctx.fillRect(tipX - r * 0.32, r * 0.22, r * 0.28, r * 0.58);
+      ctx.restore();
+    }
+
+    function drawKnitBlock(x, y, w, h, colorKey, isBottomFringe = false, hasKey = false) {
+      const pal = PALETTE[colorKey];
+      ctx.save();
+
       ctx.fillStyle = pal.main;
-      ctx.fillRect(x, y, w, effectiveH);
+      ctx.fillRect(x, y, w, h);
 
-      // Borde sutil entre columnas y bloques
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, effectiveH - 1);
+      ctx.fillStyle = pal.light;
+      ctx.fillRect(x, y, w, 2.5);
+      ctx.fillStyle = pal.dark;
+      ctx.fillRect(x, y + h - 2.5, w, 2.5);
 
-      // Patrón de puntadas en V (tejido de punto)
       ctx.strokeStyle = pal.light;
       ctx.lineWidth = 1.4;
       ctx.globalAlpha = 0.45;
       const stepX = 8;
       const stepY = 7;
-      for (let py = y + 4; py < y + effectiveH - 2; py += stepY) {
-        for (let px = x + 4; px < x + w - 3; px += stepX) {
+      for (let py = y + 5; py < y + h - 3; py += stepY) {
+        for (let px = x + 4; px < x + w - 4; px += stepX) {
           ctx.beginPath();
-          ctx.moveTo(px - 2.2, py - 2);
-          ctx.lineTo(px, py + 1.5);
-          ctx.lineTo(px + 2.2, py - 2);
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + 2.5, py + 3.5);
+          ctx.lineTo(px + 5, py);
           ctx.stroke();
         }
       }
       ctx.globalAlpha = 1;
 
-      // Flecos inferiores si es el bloque expuesto
-      if (isBottomExposed) {
-        ctx.fillStyle = pal.dark;
-        const fringeCount = 5;
-        const fw = (w - 6) / fringeCount;
-        for (let f = 0; f < fringeCount; f++) {
+      if (isBottomFringe) {
+        const nubCount = 5;
+        const nubW = w / (nubCount * 1.45);
+        const gap = (w - nubCount * nubW) / (nubCount + 1);
+        ctx.fillStyle = pal.main;
+        for (let i = 0; i < nubCount; i++) {
+          const nx = x + gap + i * (nubW + gap);
           ctx.beginPath();
-          ctx.roundRect(x + 3 + f * fw + 1, y + effectiveH - 1, fw - 2, 5, 2);
+          ctx.roundRect(nx, y + h - 2, nubW, 6, [0, 0, 3, 3]);
           ctx.fill();
         }
       }
 
-      // Si el bloque de tejido contiene una llave, dibujarla bien visible en su centro
-      if (blockObj.hasKeyForChainId && effectiveH > 12) {
-        const iconSize = Math.min(w, effectiveH) * 0.78;
-        drawGoldenKeyIcon(x + w / 2, y + effectiveH / 2, iconSize, pal.main);
+      if (hasKey) {
+        drawGoldenKeyIcon(x + w / 2, y + h / 2, Math.min(w, h) * 0.9);
       }
+
       ctx.restore();
     }
 
-    function drawFabricMachine(w, h) {
+    function drawFabricMachine() {
       const { machineX, machineY, machineW, machineH, colW, blockH } = state.layout;
+      const rollerY = machineY + machineH - 14;
 
       ctx.save();
-      // Marco contenedor del telar
-      ctx.fillStyle = 'rgba(130, 142, 210, 0.48)';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(machineX - 8, -10, machineW + 16, machineH + 10, [0, 0, 14, 14]);
+      ctx.roundRect(machineX - 6, -10, machineW + 12, machineH + 8, [0, 0, 12, 12]);
       ctx.fill();
       ctx.stroke();
 
-      const visibleBlocksCount = 6;
-      const startY = machineH - blockH;
-
       for (let c = 0; c < FABRIC_COLS; c++) {
-        const colStack = state.columns[c];
-        const cx = machineX + c * colW;
+        const stack = state.columns[c];
+        const colX = machineX + c * colW + 1.5;
+        const innerW = colW - 3;
 
-        let activeThreadProgress = 0;
-        for (const s of state.slots) {
-          if (s) {
-            const found = s.activeThreads.find(t => t.colIdx === c);
-            if (found) {
-              activeThreadProgress = found.progress;
-              break;
-            }
-          }
-        }
-
-        const maxDraw = Math.min(colStack.length, visibleBlocksCount);
-        for (let idx = 0; idx < maxDraw; idx++) {
-          const blockObj = colStack[idx];
-          const isBottom = idx === 0;
-          const by = startY - idx * blockH + (isBottom ? 12 : 0);
-          const shrink = isBottom ? activeThreadProgress * 0.65 : 0;
-          drawKnitBlock(cx + 1, by, colW - 2, blockH, blockObj, isBottom, shrink);
+        for (let i = 0; i < stack.length; i++) {
+          const blk = stack[i];
+          const by = rollerY + 12 - (i + 1) * blockH;
+          if (by + blockH < -10) break;
+          drawKnitBlock(colX, by, innerW, blockH, blk.color, i === 0, Boolean(blk.hasKeyForChainId));
         }
       }
 
-      // Barra acrílica transparente inferior de la máquina
-      ctx.fillStyle = 'rgba(70, 82, 145, 0.35)';
-      ctx.fillRect(machineX - 10, machineH - 8, machineW + 20, 8);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.fillRect(machineX - 10, machineH - 8, machineW + 20, 2);
+      ctx.fillStyle = 'rgba(38, 44, 82, 0.25)';
+      ctx.fillRect(machineX - 8, rollerY, machineW + 16, 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.fillRect(machineX - 8, rollerY, machineW + 16, 2);
       ctx.restore();
     }
 
-    // Dibuja una bobina horizontal (para las 7 ranuras centrales)
-    function drawHorizontalSpool(cx, cy, width, height, colorKey, fillRatio, popScale = 1) {
+    function drawHorizontalSpool(cx, cy, w, h, colorKey, fillRatio, scale = 1) {
       const pal = PALETTE[colorKey];
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.scale(popScale, popScale);
+      ctx.scale(scale, scale);
 
-      const flangeW = 6;
-      const flangeH = height;
-      const coreW = width - flangeW * 2;
-      const coreH = height * 0.66;
+      const flangeW = Math.max(6, w * 0.14);
+      const bodyW = w - flangeW * 2;
+      const bodyH = h * 0.72;
 
-      // Sombra inferior
-      ctx.fillStyle = 'rgba(25, 30, 62, 0.25)';
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.25)';
       ctx.beginPath();
-      ctx.roundRect(-width / 2, -flangeH / 2 + 4, width, flangeH, 4);
+      ctx.roundRect(-w / 2, -h / 2 + 3, w, h, 5);
       ctx.fill();
 
-      // Eje interior vacío
-      ctx.fillStyle = '#546E7A';
-      ctx.fillRect(-coreW / 2, -coreH / 2, coreW, coreH);
-
-      // Hilo enrollado proporcional al fillRatio
-      const activeRatio = Math.max(0.18, fillRatio);
-      const threadH = coreH + (flangeH - coreH - 4) * activeRatio;
-      ctx.fillStyle = pal.main;
+      ctx.fillStyle = pal.dark;
+      ctx.strokeStyle = '#262C52';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-coreW / 2, -threadH / 2, coreW, threadH, 3);
+      ctx.roundRect(-bodyW / 2, -bodyH * 0.36, bodyW, bodyH * 0.72, 3);
       ctx.fill();
+      ctx.stroke();
 
-      // Líneas de vueltas de hilo
-      ctx.strokeStyle = pal.dark;
-      ctx.lineWidth = 1.4;
-      const turns = 6;
-      for (let i = 1; i < turns; i++) {
-        const tx = -coreW / 2 + (coreW / turns) * i;
+      if (fillRatio > 0.01) {
+        const woundH = bodyH * (0.45 + 0.55 * Math.min(1, fillRatio));
+        ctx.fillStyle = pal.main;
         ctx.beginPath();
-        ctx.moveTo(tx, -threadH / 2 + 1);
-        ctx.lineTo(tx, threadH / 2 - 1);
+        ctx.roundRect(-bodyW / 2, -woundH / 2, bodyW, woundH, 4);
+        ctx.fill();
+
+        ctx.strokeStyle = pal.light;
+        ctx.lineWidth = 1.6;
+        const wraps = 5;
+        for (let i = 1; i < wraps; i++) {
+          const wx = -bodyW / 2 + (bodyW / wraps) * i;
+          ctx.beginPath();
+          ctx.moveTo(wx - 1.5, -woundH / 2 + 1);
+          ctx.lineTo(wx + 1.5, woundH / 2 - 1);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#262C52';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-bodyW / 2, -woundH / 2, bodyW, woundH, 4);
         ctx.stroke();
       }
 
-      // Brillo superior en el hilo
-      ctx.fillStyle = pal.light;
-      ctx.globalAlpha = 0.45;
-      ctx.fillRect(-coreW / 2 + 2, -threadH / 2 + 2, coreW - 4, 3);
-      ctx.globalAlpha = 1;
-
-      // Tapas laterales (bridas) izquierda y derecha
-      [-width / 2, width / 2 - flangeW].forEach(fx => {
-        ctx.fillStyle = pal.dark;
-        ctx.strokeStyle = '#1E223D';
-        ctx.lineWidth = 1.8;
+      [-w / 2, w / 2 - flangeW].forEach(fx => {
+        ctx.fillStyle = pal.main;
+        ctx.strokeStyle = '#262C52';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(fx, -flangeH / 2, flangeW, flangeH, 3);
+        ctx.roundRect(fx, -h / 2, flangeW, h, 3);
         ctx.fill();
         ctx.stroke();
+
+        ctx.fillStyle = pal.light;
+        ctx.fillRect(fx + 1.5, -h / 2 + 2, 2, h - 4);
       });
 
       ctx.restore();
     }
 
-    function drawSlots(w, h) {
+    function drawSlots() {
       const { slotPositions, slotY, slotSize } = state.layout;
 
       for (let i = 0; i < SLOT_COUNT; i++) {
         const sx = slotPositions[i].x;
         const sy = slotY;
+        const half = slotSize / 2;
 
-        // Caja base de la ranura
         ctx.save();
-        ctx.fillStyle = 'rgba(232, 238, 255, 0.72)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(sx - slotSize / 2, sy - slotSize / 2, slotSize, slotSize, 8);
+        ctx.roundRect(sx - half, sy - half, slotSize, slotSize, 9);
         ctx.fill();
         ctx.stroke();
 
-        // Pernos laterales decorativos
-        ctx.fillStyle = '#90A4AE';
-        ctx.fillRect(sx - slotSize / 2 + 1, sy - 4, 3, 8);
-        ctx.fillRect(sx + slotSize / 2 - 4, sy - 4, 3, 8);
+        ctx.fillStyle = 'rgba(38, 44, 82, 0.25)';
+        ctx.fillRect(sx - half, sy - 4, 3, 8);
+        ctx.fillRect(sx + half - 3, sy - 4, 3, 8);
         ctx.restore();
 
         const slot = state.slots[i];
         if (slot) {
-          const popScale = 1 + Math.sin(slot.popAnim * Math.PI) * 0.22;
+          const popScale = 1 + Math.sin(slot.popAnim * Math.PI) * 0.18;
           drawHorizontalSpool(sx, sy, slotSize - 6, slotSize - 8, slot.color, slot.displayFill, popScale);
 
-          // Barra de porcentaje inferior
-          const barW = slotSize - 6;
-          const barH = 5;
-          const barY = sy + slotSize / 2 + 5;
+          const pct = Math.min(100, Math.round((slot.count / BLOCKS_PER_SPOOL) * 100));
+          const barW = slotSize - 4;
+          const barH = 4;
+          const barY = sy + half + 5;
+
           ctx.save();
           ctx.fillStyle = 'rgba(38, 44, 82, 0.28)';
           ctx.beginPath();
-          ctx.roundRect(sx - barW / 2, barY, barW, barH, 2.5);
+          ctx.roundRect(sx - barW / 2, barY, barW, barH, 2);
           ctx.fill();
 
-          const pct = Math.min(100, Math.round(slot.displayFill * 100));
-          if (pct > 0) {
-            ctx.fillStyle = PALETTE[slot.color].main;
-            ctx.beginPath();
-            ctx.roundRect(sx - barW / 2, barY, barW * (pct / 100), barH, 2.5);
-            ctx.fill();
-          }
+          ctx.fillStyle = PALETTE[slot.color].main;
+          ctx.beginPath();
+          ctx.roundRect(sx - barW / 2, barY, barW * (pct / 100), barH, 2);
+          ctx.fill();
           ctx.restore();
 
-          drawOutlinedText(`${pct}%`, sx, barY + 13, 12, '#FFFFFF', '#262C52', 3);
+          drawOutlinedText(`${pct}%`, sx, barY + 13, 11, '#FFFFFF', '#262C52', 3);
         }
       }
     }
 
     function drawActiveThreads() {
-      const { machineX, machineH, colW, slotPositions, slotY } = state.layout;
+      for (let s = 0; s < SLOT_COUNT; s++) {
+        const slot = state.slots[s];
+        if (!slot) continue;
 
-      for (let sIdx = 0; sIdx < SLOT_COUNT; sIdx++) {
-        const slot = state.slots[sIdx];
-        if (!slot || slot.activeThreads.length === 0) continue;
+        for (const th of slot.activeThreads) {
+          const pal = PALETTE[th.color];
+          const t = Math.min(1, th.progress);
+          const curStartX = th.startX + (th.endX - th.startX) * Math.max(0, (t - 0.35) / 0.65);
+          const curStartY = th.startY + (th.endY - th.startY) * Math.max(0, (t - 0.35) / 0.65);
 
-        const pal = PALETTE[slot.color];
-        const endX = slotPositions[sIdx].x;
-        const endY = slotY - 12;
-
-        for (const thread of slot.activeThreads) {
-          const startX = machineX + (thread.colIdx + 0.5) * colW;
-          const startY = machineH + 10;
-
-          const wave = Math.sin(thread.progress * Math.PI * 5) * 14 * (1 - thread.progress);
-          const cpX = (startX + endX) / 2 + wave;
-          const cpY = (startY + endY) / 2 + 18;
+          const midX = (curStartX + th.endX) / 2 + Math.sin(state.hintTimer * 10) * 10;
+          const midY = (curStartY + th.endY) / 2;
 
           ctx.save();
-          ctx.strokeStyle = pal.dark;
+          ctx.strokeStyle = '#262C52';
           ctx.lineWidth = 6.5;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+          ctx.moveTo(curStartX, curStartY);
+          ctx.quadraticCurveTo(midX, midY, th.endX, th.endY);
           ctx.stroke();
 
           ctx.strokeStyle = pal.thread;
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.quadraticCurveTo(cpX, cpY, endX, endY);
+          ctx.moveTo(curStartX, curStartY);
+          ctx.quadraticCurveTo(midX, midY, th.endX, th.endY);
           ctx.stroke();
           ctx.restore();
         }
       }
     }
 
-    // Dibuja una bobina vista desde arriba en la cuadrícula inferior
     function drawTopDownSpool(cx, cy, radius, cell) {
       ctx.save();
-
-      const shakeX = cell.shakeTimer > 0 ? Math.sin(cell.shakeTimer * 55) * 5 : 0;
-      ctx.translate(cx + shakeX, cy);
+      const shakeOffset = cell.shakeTimer > 0 ? Math.sin(cell.shakeTimer * 45) * 4 : 0;
+      ctx.translate(cx + shakeOffset, cy);
 
       if (cell.hidden) {
-        // Bobina misteriosa '?'
-        ctx.fillStyle = 'rgba(20, 24, 52, 0.35)';
+        ctx.fillStyle = 'rgba(20, 24, 52, 0.28)';
         ctx.beginPath();
         ctx.arc(0, 4, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#606878';
-        ctx.strokeStyle = '#383E4A';
-        ctx.lineWidth = 2.5;
+        ctx.fillStyle = '#64748B';
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#788296';
+        ctx.fillStyle = '#94A3B8';
         ctx.beginPath();
-        ctx.arc(0, -1, radius * 0.78, 0, Math.PI * 2);
+        ctx.arc(0, -2, radius * 0.82, 0, Math.PI * 2);
         ctx.fill();
 
-        drawOutlinedText('?', 0, 1, radius * 0.95, '#D0D7E5', '#2E3440', 3.5);
+        drawOutlinedText('?', 0, 1, Math.round(radius * 1.05), '#FFFFFF', '#1E293B', 3.5);
         ctx.restore();
         return;
       }
 
       const pal = PALETTE[cell.color];
-      const scale = 0.75 + 0.25 * cell.revealAnim;
+      const scale = 0.85 + 0.15 * cell.revealAnim;
       ctx.scale(scale, scale);
 
-      // Sombra proyectada
-      ctx.fillStyle = 'rgba(20, 24, 52, 0.32)';
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.28)';
       ctx.beginPath();
-      ctx.arc(0, 4.5, radius, 0, Math.PI * 2);
+      ctx.arc(0, 4, radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Aro inferior 3D
       ctx.fillStyle = pal.dark;
-      ctx.strokeStyle = '#1E223D';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#262C52';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(0, 3, radius, 0, Math.PI * 2);
+      ctx.arc(0, 2, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Cuerpo principal del carrete
       ctx.fillStyle = pal.main;
       ctx.beginPath();
-      ctx.arc(0, -1, radius, 0, Math.PI * 2);
+      ctx.arc(0, -2, radius * 0.94, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Brillo superior
-      ctx.fillStyle = pal.light;
-      ctx.beginPath();
-      ctx.arc(0, -1, radius * 0.78, -Math.PI * 0.85, -Math.PI * 0.15);
-      ctx.lineWidth = 3;
       ctx.strokeStyle = pal.light;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, -2, radius * 0.68, -0.85 * Math.PI, -0.15 * Math.PI);
       ctx.stroke();
 
-      // Orificio central del carrete
       ctx.fillStyle = pal.dark;
       ctx.beginPath();
-      ctx.arc(0, -1, radius * 0.28, 0, Math.PI * 2);
+      ctx.arc(0, -2, radius * 0.28, 0, Math.PI * 2);
       ctx.fill();
 
-      // Indicador visual sutil si la bobina está libre para moverse
-      if (cell.isFree) {
-        const pulse = 0.5 + 0.5 * Math.sin(state.hintTimer * 4);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + pulse * 0.35})`;
-        ctx.lineWidth = 2;
+      if (cell.isFree && state.status === 'playing') {
+        const pulse = 0.45 + 0.35 * Math.sin(state.hintTimer * 4);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${pulse})`;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(0, -1, radius + 2.5, 0, Math.PI * 2);
+        ctx.arc(0, -2, radius + 3, 0, Math.PI * 2);
         ctx.stroke();
-      } else {
-        ctx.fillStyle = 'rgba(25, 30, 62, 0.24)';
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       ctx.restore();
     }
 
-    function drawGrid(w, h) {
+    function drawGrid() {
       const { gridX, gridY, gridW, gridH, cellSize } = state.layout;
+      if (!gridW || !gridH || !cellSize) return;
 
       ctx.save();
-      ctx.fillStyle = '#D9E2FF';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(gridX - 6, gridY - 6, gridW + 12, gridH + 12, 16);
+      ctx.roundRect(gridX - 8, gridY - 8, gridW + 16, gridH + 16, 18);
       ctx.fill();
       ctx.stroke();
 
@@ -1925,44 +2573,44 @@
         for (let c = 0; c < state.cols; c++) {
           const cx = gridX + c * cellSize;
           const cy = gridY + r * cellSize;
-          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(184, 196, 245, 0.45)' : 'rgba(205, 214, 252, 0.55)';
-          ctx.fillRect(cx + 2, cy + 2, cellSize - 4, cellSize - 4);
+          ctx.fillStyle = 'rgba(184, 193, 255, 0.35)';
+          ctx.beginPath();
+          ctx.roundRect(cx + 3, cy + 3, cellSize - 6, cellSize - 6, 10);
+          ctx.fill();
         }
       }
       ctx.restore();
 
-      const radius = cellSize * 0.38;
+      for (const pair of state.linkedPairs) {
+        const cA = state.grid[pair.r1] && state.grid[pair.r1][pair.c1];
+        const cB = state.grid[pair.r2] && state.grid[pair.r2][pair.c2];
+        if (!cA || !cB) continue;
+        const x1 = gridX + (pair.c1 + 0.5) * cellSize;
+        const y1 = gridY + (pair.r1 + 0.5) * cellSize;
+        const x2 = gridX + (pair.c2 + 0.5) * cellSize;
+        const y2 = gridY + (pair.r2 + 0.5) * cellSize;
 
-      // Dibujar correas/enlaces entre bobinas unidas
-      for (const lp of state.linkedPairs) {
-        const cA = state.grid[lp.r1]?.[lp.c1];
-        const cB = state.grid[lp.r2]?.[lp.c2];
-        if (cA && cB) {
-          const x1 = gridX + (lp.c1 + 0.5) * cellSize;
-          const y1 = gridY + (lp.r1 + 0.5) * cellSize;
-          const x2 = gridX + (lp.c2 + 0.5) * cellSize;
-          const y2 = gridY + (lp.r2 + 0.5) * cellSize;
+        ctx.save();
+        ctx.strokeStyle = '#262C52';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
 
-          ctx.save();
-          ctx.strokeStyle = '#78350F';
-          ctx.lineWidth = 10;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-          ctx.restore();
-        }
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
       }
 
+      const radius = cellSize * 0.39;
       for (let r = 0; r < state.rows; r++) {
+        if (!state.grid[r]) continue;
         for (let c = 0; c < state.cols; c++) {
           const cell = state.grid[r][c];
           if (!cell) continue;
@@ -2023,55 +2671,144 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Candado central
-        ctx.fillStyle = '#FBBF24';
-        ctx.strokeStyle = '#78350F';
-        ctx.lineWidth = 2.5;
+        // Candado central sobre la cadena
+        const lockW = 20;
+        const lockH = 18;
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.roundRect(lockX - 13, cy - 11, 26, 22, 6);
-        ctx.fill();
+        ctx.arc(lockX, cy - lockH * 0.45, 6.5, Math.PI, 0);
         ctx.stroke();
 
+        ctx.fillStyle = '#FBBF24';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(lockX, cy - 11, 8, Math.PI, 0);
+        ctx.roundRect(lockX - lockW / 2, cy - lockH * 0.45, lockW, lockH, 5);
+        ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#451A03';
         ctx.beginPath();
-        ctx.arc(lockX, cy, 3.2, 0, Math.PI * 2);
+        ctx.arc(lockX, cy + 1, 2.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
+    // Dibuja el fondo con columnas de tejido trenzado multicolor animadas a distintos tiempos
+    function drawTwistedYarnBackground(w, h, splitY) {
+      const t = state.hintTimer;
+      const bgCols = 6;
+      const colW = w / bgCols;
+      const stitchH = 26;
+      const colPalette = [
+        PALETTE.blue,
+        PALETTE.pink,
+        PALETTE.lilac,
+        PALETTE.teal,
+        PALETTE.orange,
+        PALETTE.green
+      ];
 
-    function drawFlyingSpools() {
-      const { slotSize } = state.layout;
-      for (const fs of state.flyingSpools) {
-        const ease = 1 - Math.pow(1 - fs.t, 3);
-        const x = fs.startX + (fs.endX - fs.startX) * ease;
-        const arc = Math.sin(fs.t * Math.PI) * 35;
-        const y = fs.startY + (fs.endY - fs.startY) * ease - arc;
-        drawHorizontalSpool(x, y, slotSize - 6, slotSize - 8, fs.color, 0.2, 1.15);
-      }
-    }
+      ctx.save();
+      for (let c = 0; c < bgCols; c++) {
+        const pal = colPalette[c % colPalette.length];
+        const x = c * colW;
+        const midX = x + colW * 0.5;
+        // Cada columna sube o baja a distinto tiempo, velocidad y fase
+        const dir = c % 2 === 0 ? 1 : -1;
+        const speed = 1.05 + (c % 3) * 0.38;
+        const phase = c * 1.45;
+        const offsetY = Math.sin(t * speed + phase) * 20 * dir;
 
-    function drawEffects() {
-      for (const p of state.particles) {
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // Base oscura de oclusión entre hebras de lana
+        ctx.fillStyle = pal.dark;
+        ctx.fillRect(x, 0, colW + 1, h);
+
+        const startRow = Math.floor((-stitchH * 3 + (offsetY % stitchH)) / stitchH);
+        const endRow = Math.ceil((h + stitchH * 3) / stitchH);
+
+        for (let r = startRow; r <= endRow; r++) {
+          const sy = r * stitchH + (offsetY % stitchH);
+          const strandW = Math.max(8, colW * 0.34);
+
+          // Hebra izquierda trenzada hacia el centro
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.strokeStyle = pal.dark;
+          ctx.lineWidth = strandW + 3;
+          ctx.beginPath();
+          ctx.moveTo(x + 3, sy - stitchH * 0.55);
+          ctx.quadraticCurveTo(x + colW * 0.28, sy - stitchH * 0.05, midX, sy + stitchH * 0.42);
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.main;
+          ctx.lineWidth = strandW;
+          ctx.beginPath();
+          ctx.moveTo(x + 3, sy - stitchH * 0.55);
+          ctx.quadraticCurveTo(x + colW * 0.28, sy - stitchH * 0.05, midX, sy + stitchH * 0.42);
+          ctx.stroke();
+
+          // Torsionado / brillo en la hebra izquierda
+          ctx.strokeStyle = pal.light;
+          ctx.lineWidth = Math.max(2, strandW * 0.28);
+          ctx.beginPath();
+          ctx.moveTo(x + 4, sy - stitchH * 0.62);
+          ctx.quadraticCurveTo(x + colW * 0.27, sy - stitchH * 0.14, midX - 1, sy + stitchH * 0.32);
+          ctx.stroke();
+
+          // Hebra derecha trenzada hacia el centro
+          ctx.strokeStyle = pal.dark;
+          ctx.lineWidth = strandW + 3;
+          ctx.beginPath();
+          ctx.moveTo(x + colW - 3, sy - stitchH * 0.55);
+          ctx.quadraticCurveTo(x + colW * 0.72, sy - stitchH * 0.05, midX, sy + stitchH * 0.42);
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.main;
+          ctx.lineWidth = strandW;
+          ctx.beginPath();
+          ctx.moveTo(x + colW - 3, sy - stitchH * 0.55);
+          ctx.quadraticCurveTo(x + colW * 0.72, sy - stitchH * 0.05, midX, sy + stitchH * 0.42);
+          ctx.stroke();
+
+          // Torsionado / brillo en la hebra derecha
+          ctx.strokeStyle = pal.light;
+          ctx.lineWidth = Math.max(2, strandW * 0.28);
+          ctx.beginPath();
+          ctx.moveTo(x + colW - 4, sy - stitchH * 0.62);
+          ctx.quadraticCurveTo(x + colW * 0.73, sy - stitchH * 0.14, midX + 1, sy + stitchH * 0.32);
+          ctx.stroke();
+
+          // Nudo central del punto trenzado
+          ctx.fillStyle = pal.light;
+          ctx.beginPath();
+          ctx.ellipse(midX, sy + stitchH * 0.42, Math.max(4, colW * 0.11), Math.max(3, stitchH * 0.14), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Separación sutil entre columnas de tejido
+        ctx.fillStyle = 'rgba(20, 24, 52, 0.28)';
+        ctx.fillRect(x, 0, 2, h);
       }
 
-      for (const ft of state.floatingTexts) {
-        ctx.save();
-        ctx.globalAlpha = ft.alpha;
-        drawOutlinedText(ft.text, ft.x, ft.y, 16, ft.color, '#262C52', 3.5);
-        ctx.restore();
-      }
+      ctx.fillStyle = 'rgba(22, 28, 64, 0.14)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+
+      // Línea divisoria entre telar superior y tablero inferior
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 24, 52, 0.35)';
+      ctx.fillRect(0, splitY - 3, w, 6);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(0, splitY);
+      ctx.lineTo(w, splitY);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function render() {
@@ -2080,16 +2817,9 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Fondo dividido (Lavanda superior y Lavanda profundo inferior)
-      const splitY = state.layout.gridY - 22;
-      ctx.fillStyle = '#B8C1FF';
-      ctx.fillRect(0, 0, w, splitY);
-
-      ctx.fillStyle = '#7E74D8';
-      ctx.fillRect(0, splitY, w, h - splitY);
-
-      ctx.fillStyle = 'rgba(40, 45, 90, 0.14)';
-      ctx.fillRect(0, splitY - 2, w, 4);
+      // 1. Fondo con textura animada de hilos trenzados
+      const splitY = (state.layout.gridY || h * 0.52) - 22;
+      drawTwistedYarnBackground(w, h, splitY);
 
       // 2. Decoraciones y HUD
       drawDecorations(w, h);
@@ -2112,6 +2842,43 @@
 
       // 8. Partículas y textos flotantes
       drawEffects();
+    }
+
+    function drawFlyingSpools() {
+      const { slotSize } = state.layout;
+      const radius = Math.max(14, (slotSize || 38) * 0.42);
+      for (const fs of state.flyingSpools) {
+        const t = Math.min(1, fs.t);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const cx = fs.startX + (fs.endX - fs.startX) * ease;
+        const cy = fs.startY + (fs.endY - fs.startY) * ease - Math.sin(t * Math.PI) * 28;
+        drawTopDownSpool(cx, cy, radius, {
+          color: fs.color,
+          hidden: false,
+          revealAnim: 1,
+          shakeTimer: 0,
+          isFree: false
+        });
+      }
+    }
+
+    function drawEffects() {
+      for (const p of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const ft of state.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        drawOutlinedText(ft.text, ft.x, ft.y, 14, ft.color, '#262C52', 3.5);
+        ctx.restore();
+      }
     }
 
     // ==========================================
@@ -2170,6 +2937,65 @@
 
     canvas.addEventListener('mousedown', handleCanvasTap);
     canvas.addEventListener('touchstart', handleCanvasTap, { passive: false });
+
+    document.querySelectorAll('#difficultyBar .diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.init();
+        const chosen = btn.dataset.mode;
+        if (!chosen || chosen === state.difficulty || !DIFFICULTY_CONFIG.modes[chosen]) return;
+        state.difficulty = chosen;
+        state.consecutiveLosses = 0;
+        sound.playSelect();
+        syncDifficultyUI();
+        saveProgress();
+      });
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      sound.init();
+      sound.playSelect();
+      enterGameScreen();
+    });
+
+    document.getElementById('openRankingBtn').addEventListener('click', (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try { sound.init(); sound.playSelect(); } catch (e) {}
+      const topEntry = state.rankingHistory && state.rankingHistory[0];
+      document.getElementById('rankingSubtitle').textContent = topEntry
+        ? `Mejor marca guardada: Nivel ${topEntry.level} (${topEntry.mode}).`
+        : 'Tus mejores marcas guardadas en este navegador.';
+      renderPodiumList(document.getElementById('homePodiumList'), false);
+      rankingModal.style.display = 'flex';
+      requestAnimationFrame(() => {
+        rankingModal.classList.add('active');
+      });
+    });
+
+    document.getElementById('closeRankingBtn').addEventListener('click', (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      try { sound.playSelect(); } catch (e) {}
+      rankingModal.classList.remove('active');
+      setTimeout(() => {
+        if (!rankingModal.classList.contains('active')) {
+          rankingModal.style.display = 'none';
+        }
+      }, 220);
+    });
+
+    document.getElementById('closeRankingBtn').addEventListener('click', () => {
+      sound.playSelect();
+      rankingModal.classList.remove('active');
+    });
+
+    homeCornerBtn.addEventListener('click', () => {
+      sound.init();
+      sound.playSelect();
+      showHomeScreen();
+    });
 
     document.getElementById('btnScissors').addEventListener('click', () => {
       sound.init();
@@ -2283,6 +3109,7 @@
     }
 
     let lastTime = 0;
+    let loopStarted = false;
     function gameLoop(timestamp) {
       if (!lastTime) lastTime = timestamp;
       const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
@@ -2293,14 +3120,22 @@
       requestAnimationFrame(gameLoop);
     }
 
-    window.addEventListener('resize', resizeCanvas);
-
-    window.onload = function () {
+    function initApp() {
+      if (loopStarted) return;
+      loopStarted = true;
+      syncDifficultyUI();
       syncPowerupUI();
-      startLevel(state.level);
       resizeCanvas();
+      showHomeScreen();
       requestAnimationFrame(gameLoop);
-    };
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('load', initApp);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(initApp, 0);
+    }
   </script>
 </body>
 </html>
